@@ -1,5 +1,5 @@
 import { Canvas, useThree } from '@react-three/fiber'
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react'
 import { CampusCamera } from '../camera/CampusCamera'
 import type { GraphicsSettings } from '../config/graphics'
 import { Environment } from '../effects/Environment'
@@ -50,10 +50,16 @@ interface WorldViewportProps extends LifecycleProps {
   paused: boolean
   reducedMotion: boolean
   onPosition: (position: Point3, targeted?: boolean) => void
+  onSceneReady: (scene: SceneId) => void
   view: GameplayView
 }
 
-export default function WorldViewport({ target, settings, onReady, onContextLost, walk, scene, paused, reducedMotion, onPosition, view }: WorldViewportProps) {
+function SceneReady({ scene, onReady }: { scene: SceneId; onReady: (scene: SceneId) => void }) {
+  useLayoutEffect(() => { onReady(scene) }, [scene, onReady])
+  return null
+}
+
+export default function WorldViewport({ target, settings, onReady, onContextLost, walk, scene, paused, reducedMotion, onPosition, onSceneReady, view }: WorldViewportProps) {
   // WebGL context attributes are set at creation. Other quality settings apply in place.
   const [antialias] = useState(settings.antialias)
   return (
@@ -74,7 +80,11 @@ export default function WorldViewport({ target, settings, onReady, onContextLost
       {scene === 'campus' ? <>
         <CampusGreybox textureQuality={settings.textureQuality} />
         <Avatar at={campus.spawn.guide} yaw={-0.55} color="#ca985e" />
-      </> : <Suspense><DistrictRoom id={scene} /></Suspense>}
+        <SceneReady scene={scene} onReady={onSceneReady} />
+      </> : <Suspense>
+        <DistrictRoom id={scene} />
+        <SceneReady scene={scene} onReady={onSceneReady} />
+      </Suspense>}
       <RendererLifecycle onReady={onReady} onContextLost={onContextLost} />
     </Canvas>
   )

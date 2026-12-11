@@ -86,7 +86,7 @@
 .python-list span { font-size: 0.8rem; }
 .monaco-python { min-height: 15rem; height: 37dvh; }
 .lab-actions { display: flex; flex-wrap: wrap; }
-@media (max-width: 800px) {
+@media (max-width: 800px), (pointer: coarse) and (max-width: 1000px) {
   .learning-layout { grid-template-columns: minmax(0, 1fr); }
   .learning-layout > section { padding-inline: 0.35rem; }
 }

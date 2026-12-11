@@ -6,7 +6,7 @@ import { WalkControls } from '../ui/hud/WalkControls'
 import { ActivityDialog } from '../ui/hud/ActivityDialog'
 import { refreshAcademicWorld, useAcademicWorld } from '../features/learning/advancementClient'
 import { campus } from '../world/config/campus'
-import { objectives, roomExit, roomStation, rooms, type StationId } from '../world/interactions/districtScenes'
+import { objectives, roomExit, roomStation, rooms, type SceneId, type StationId } from '../world/interactions/districtScenes'
 import { useCampusGame } from '../world/interactions/useCampusGame'
 import { graphicsPresets, isMotionReduced } from '../world/config/graphics'
 import { useReducedMotion } from '../world/config/useReducedMotion'
@@ -37,7 +37,9 @@ function Viewport({ onRetry, activityOpen }: { onRetry: () => void; activityOpen
   const onContextLost = useCallback(() => setStatus('lost'), [])
   const focus = useRef<HTMLDivElement>(null)
   const game = useCampusGame(focus)
-  const { walk, scene, action, activity, loading } = game
+  const { walk, scene, action, activity } = game
+  const [readyScene, setReadyScene] = useState<SceneId>()
+  const loading = game.loading || (scene !== 'campus' && scene !== readyScene)
   const [look, setLook] = useState(readLook)
   const [lock, setLock] = useState(false)
   const [panel, setPanel] = useState<'map' | 'settings' | null>(null)
@@ -76,6 +78,7 @@ function Viewport({ onRetry, activityOpen }: { onRetry: () => void; activityOpen
       ref={focus}
       tabIndex={-1}
       data-scene={scene}
+      data-scene-ready={!loading}
       data-core-verified={verified}
       data-perspective={!walk ? 'map' : look.third ? 'third' : 'first'}
       data-render-status={status}
@@ -84,7 +87,7 @@ function Viewport({ onRetry, activityOpen }: { onRetry: () => void; activityOpen
       <Suspense>
         <WorldViewport target={target} settings={settings} onReady={onReady} onContextLost={onContextLost}
           walk={status === 'lost' ? null : walk} scene={scene} paused={loading || activityOpen || !!activity || !!panel}
-          reducedMotion={reducedMotion} onPosition={game.onPosition} view={{
+          reducedMotion={reducedMotion} onPosition={game.onPosition} onSceneReady={setReadyScene} view={{
             settings: look, onLock: setLock, onActivate: game.interact,
           }} />
       </Suspense>
