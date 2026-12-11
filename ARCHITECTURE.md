@@ -1,4 +1,4 @@
-# Proposed architecture
+# CODYSSEY architecture
 
 ## Stack and repository boundaries
 Stage 1 uses Vite, React, strict TypeScript, Three.js, R3F, Drei, Zustand and Lucide. See the [locked frontend stack](apps/web/package.json). Later stages may use Rapier for collision after profiling and Monaco for the desktop editor with an accessible mobile fallback. Proposed services use Python/FastAPI, PostgreSQL, Pytest, AST analysis, an LLM adapter behind the pedagogy policy and an isolated runner separate from the API process.
@@ -39,4 +39,4 @@ Stage 6 uses a loopback FastAPI service and versioned SQLite progress. It parses
 Student submission → bounded event log → static AST + isolated runtime evidence → misconception hypothesis → deterministic policy selects permitted hint tier → model generates guided question → validate response → student retry. Treat model input/output as untrusted; never let it grant mastery or execute commands. Keep hidden tests and solutions server-side; do not include them in public prompts. Runner must enforce no network, non-root, resource limits, wall timeout, read-only filesystem except ephemeral workspace, output cap, and no credentials or host mounts. Container alone is not a sufficient security boundary; use stronger isolation or disable remote arbitrary execution until reviewed. Run Pytest only inside isolated worker. Avoid recording unnecessary personal information.
 
 ## Testing and deployment
-Local mock service only when clearly marked. Separate environment secrets, API origin and database migrations; CI typecheck/lint/test/build when scaffold exists. Deployment target to be decided; serve frontend static assets via CDN and backend/runner separately. Do not deploy until execution and authorization boundaries pass review.
+CI installs locked dependencies, checks the frontend, tests the local API and database, and runs the browser journey against an isolated SQLite file. The demo API enforces its loopback mode. The web shell exposes activities even if the 3D view cannot load. [Deployment and recovery](docs/DEPLOYMENT_GUIDE.md) · [Security audit](docs/SECURITY_AUDIT.md)

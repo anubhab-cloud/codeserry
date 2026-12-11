@@ -1,6 +1,16 @@
 # Build status
 
-**2026-12-11 · Stage 7 local learning journey ready for review**
+**2026-12-11 · Stage 8 controlled hackathon demonstration ready for approval**
+
+## Stage 8 release audit
+
+- The browser can open all four academic activities when WebGL is unavailable. Quality changes preserve the current scene, and the chosen preset persists. Escape closes the map with a keyboard control focused. Dojo, assessment and Arena source drafts resume in the same tab. A district keeps its loading state until the lazy room is mounted.
+- The demo API accepts loopback traffic from local origins and refuses unsupported deployment modes. It uses the bounded lesson AST evaluator. The updated Python lock uses hashes and passes its advisory check. No runtime third-party 3D assets are shipped.
+- The verified local URL is `http://127.0.0.1:5180/`. The production bundle also passed the Chrome suite against a separate SQLite database. Public deployment is pending authenticated identities, managed storage, abuse controls, and a hosted staging review.
+- Lint, strict TypeScript, 14 frontend unit tests, 26 backend tests, the production build, and 14 Chrome tests passed locally. Playwright's bundled local Chromium was absent, so browser verification used the installed Chrome channel. npm audit and pip-audit reported zero known findings for the final dependency locks. The Python suite emitted a Starlette TestClient dependency deprecation warning. Vite retains large-chunk notices for the shared 3D bundle and lazy Monaco editor.
+- Chrome with SwiftShader measured a 163.6 ms median frame outside on Balanced and 72.8 ms on Low. This computer’s GPU-backed desktop and physical-phone release targets remain unverified.
+
+[Final audit and visuals](FINAL_AUDIT.md) · [Issue register](ISSUE_REGISTER.md) · [Performance report](PERFORMANCE_REPORT.md) · [Deployment guide](DEPLOYMENT_GUIDE.md) · [Demo script](DEMO_SCRIPT.md)
 
 ## Stage 7 reverse classroom and Arena
 

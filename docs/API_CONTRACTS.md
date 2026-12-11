@@ -2,6 +2,8 @@
 
 All routes below are relative to `/api/learning/advancement`. The local API associates private records with the existing `X-Codyssey-Learner` UUIDv4 bearer identifier. Keep service access on loopback until production authentication is implemented. Only the public leaderboard excludes the learner header. Invalid payloads are rejected, ownership mismatches return 404, state and deadline conflicts return 409, and throttled requests return 429.
 
+`GET /api/learning/health` checks local database access without a learner key. It returns the demo mode or a generic 503. The HTTP middleware checks the peer and origin, rate-limits learning routes, and adds `Cache-Control: no-store` for local responses.
+
 | Method and route | Request and result |
 | --- | --- |
 | POST /teach | Creates or resumes the learner’s Dojo session. |

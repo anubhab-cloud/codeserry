@@ -1,5 +1,7 @@
 # Verification plan
 
+Stage 8 adds loopback and origin checks, fail-closed startup mode, safe database failure handling, read-route throttling, additive migration, keyboard learning when WebGL fails, modal focus restoration, graphics persistence, mobile rotation and Arena reload. The CI workflow uses a fresh SQLite file and a real loopback API for the browser tests.
+
 Stage 7 adds backend tests for alternative rubric phrasing, boundary contradictions, assessment gates and variant rotation, hidden execution, cross-learner access, rejected client-owned flags, duplicate awards, accepted deadlines and ranking tie-breaks. The Chrome desktop journey uses the actual API from Temple checks through a scored Arena submission. Touch emulation checks typed reverse-classroom input and the lab fallback editor. Included evidence uses test-generated learner aliases. See [Build status](BUILD_STATUS.md) for executed results.
 
 Stage 6.5 adds checks for pointer capture and release, touch free look, map return, perspective switching, yaw-relative diagonal direction, gravity and ceilings, crouch clearance, wall sliding, stairs and crossing both bridge profiles. The backend and learning browser suite remain regression gates.

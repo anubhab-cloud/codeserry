@@ -16,4 +16,4 @@ All stages planned. Four parallel roles: A world/art; B gameplay/UI; C AI pedago
 
 Keep changes narrow. If time runs short, prioritize complete one-topic journey over decorative effects, extra interiors or multiplayer. End each stage with BUILD_STATUS update and actual checks; do not claim deployment until verified.
 
-Stage 7 is ready for local acceptance. Stage 8 should verify the journey on physical phones and GPU-backed desktop browsers, assess keyboard and screen reader workflows, and rehearse the full route without shortcuts. A hosted pilot also needs authenticated accounts, database deployment, abuse controls and learner-data handling.
+Stage 8 verified the local release candidate. A hardware performance pass, assistive-technology review and natural-walking rehearsal remain open. A hosted pilot needs authenticated accounts, database deployment, abuse controls and formal learner-data handling. [Release checklist](RELEASE_CHECKLIST.md)

@@ -1,5 +1,5 @@
 # Product requirements — CODYSSEY
-Status: Stage 7 local hackathon prototype, ready for review. The current journey covers one Python lists topic and two asynchronous challenges.
+Status: Stage 8 controlled hackathon demonstration. The current journey covers one Python lists topic and two asynchronous challenges. Public-release prerequisites are in the [final audit](docs/FINAL_AUDIT.md).
 
 ## Problem and outcome
 Passive consumption, dependence on complete AI answers, weak debugging and inadequate evidence of understanding. The campus guides students through learning, practice, teaching, independent verification and competition.

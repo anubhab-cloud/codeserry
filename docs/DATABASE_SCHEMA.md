@@ -10,4 +10,4 @@ The loopback service uses SQLite. The additive [Stage 7 migration](../services/a
 | arena_entries | One learner/challenge/version entry with alias, deadline, submission time and score. |
 | reward_events | One learner/event/version award. |
 
-SQLite write transactions enforce assessment issuance, finalized outcomes and reward integrity. Tests create a fresh separate SQLite file and exercise ownership and persistence. This checkout has no PostgreSQL migrations or account-authentication service. The database is intended for the local demo. Treat the database as learner data because it contains submitted explanations.
+SQLite write transactions enforce assessment issuance, finalized outcomes and reward integrity. Tests use temporary SQLite files and verify that Stage 6 progress survives the additive Stage 7 schema. The database contains submitted explanations. Store backups privately and restore to a new path before switching the demo. [Backup and recovery](DEPLOYMENT_GUIDE.md)
