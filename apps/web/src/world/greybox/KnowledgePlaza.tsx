@@ -4,6 +4,7 @@ import type { TextureQuality } from '../config/graphics'
 import { plazaBenches, plazaSignposts } from '../config/landscape'
 import { Block, Disc, blockout } from './forms'
 import { Signpost, WayfindingLabel } from './Markers'
+import { useAcademicWorld } from '../../features/learning/advancementClient'
 
 function CrystalGreybox() {
   return (
@@ -15,6 +16,7 @@ function CrystalGreybox() {
 }
 
 export function KnowledgePlaza({ textureQuality }: { textureQuality: TextureQuality }) {
+  const verified = useAcademicWorld((state) => state.value?.verified ?? false)
   const { position, radius, coreRadius, rise } = campus.plaza
   return (
     <group name="Knowledge Plaza" position={[...position]}>
@@ -25,6 +27,10 @@ export function KnowledgePlaza({ textureQuality }: { textureQuality: TextureQual
         <meshBasicMaterial color="#9e8c6b" />
       </mesh>
       <group name="Knowledge Core">
+        {verified && <mesh position-y={rise + 0.025} rotation-x={-Math.PI / 2}>
+          <ringGeometry args={[coreRadius + 0.25, coreRadius + 0.55, 48]} />
+          <meshBasicMaterial color="#ffca70" />
+        </mesh>}
         <Disc at={[0, 0.29, 0]} radius={coreRadius} thickness={0.33} sides={12} color="#a38f70" />
         <Disc at={[0, 0.86, 0]} radius={1.94} thickness={0.94} sides={8} color={blockout.darkTimber} />
         <Disc at={[0, 1.34, 0]} radius={2.15} thickness={0.2} sides={8} color="#bfa783" />
@@ -33,7 +39,7 @@ export function KnowledgePlaza({ textureQuality }: { textureQuality: TextureQual
             loading={<CrystalGreybox />} missing={<CrystalGreybox />} />
         </group>
       </group>
-      <WayfindingLabel at={[0, 7, 0]} name="Knowledge Core" accent="#82d5c3" />
+      <WayfindingLabel at={[0, 7, 0]} name={verified ? 'Knowledge Core · Python verified' : 'Knowledge Core'} accent={verified ? '#ffca70' : '#82d5c3'} />
       {plazaSignposts.map(({ at, accent, rotationY }) => (
         <Signpost key={accent} at={[at[0], rise, at[2]]} accent={accent} rotationY={rotationY} />
       ))}

@@ -1,8 +1,8 @@
 # Product requirements — CODYSSEY
-Status: proposed hackathon MVP, not implemented.
+Status: Stage 7 local hackathon prototype, ready for review. The current journey covers one Python lists topic and two asynchronous challenges.
 
 ## Problem and outcome
-Passive consumption, dependence on complete AI answers, weak debugging and inadequate evidence of understanding. Build a campus that guides students through learn → practice → teach → compete → independently demonstrate mastery.
+Passive consumption, dependence on complete AI answers, weak debugging and inadequate evidence of understanding. The campus guides students through learning, practice, teaching, independent verification and competition.
 
 ## Scope
 P0 campus: spawn, plaza, four districts, responsive HUD, desktop/mobile input, collision, direct access, entrance interaction and saved progress. P0 education: one Python arrays/indexing lesson; one debugging exercise; controlled progressive hints; one reverse-classroom task; independent variant and basic asynchronous competition/leaderboard. P1: knowledge core/lantern progression, ambient effects, map markers. Out of scope: real-time multiplayer, webcam analysis, many subjects, full interiors for every building.

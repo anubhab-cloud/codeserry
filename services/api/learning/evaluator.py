@@ -138,11 +138,11 @@ class Evaluation:
                     raise LessonError("unsupported", "This statement is outside the list lesson.", node.lineno)
 
 
-def evaluate(tree, values):
+def evaluate(tree, values, expected=None, *, replace_fixture=True):
     started = perf_counter()
     engine = Evaluation(values)
     nodes = tree.body
-    if nodes:
+    if nodes and replace_fixture:
         match nodes[0]:
             case ast.Assign(targets=[ast.Name(id="nums")], value=ast.List(elts=elements)):
                 # Replace the exact public fixture, leaving all other assignments as written.
@@ -156,7 +156,9 @@ def evaluate(tree, values):
     except LessonError as caught:
         error = caught
     return {
-        "status": error.category if error else ("passed" if engine.output == [str(item) for item in values] else "failed"),
+        "status": error.category if error else ("passed" if engine.output == [
+            str(item) for item in (values if expected is None else expected)
+        ] else "failed"),
         "stdout": "\n".join(engine.output),
         "stderr": error.message if error else "",
         "line": error.line if error else None,

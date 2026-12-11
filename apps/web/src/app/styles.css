@@ -78,6 +78,8 @@
 .learning-layout fieldset { margin-bottom: 0.75rem; border: 1px solid #685c48; }
 .learning-layout pre { background: #101c1b; padding: 0.6rem; overflow-wrap: anywhere; }
 .learning-layout input[type='number'] { max-width: 5rem; }
+.knowledge-nodes { display: grid; gap: 0.25rem; padding-left: 0; list-style: none; }
+.knowledge-nodes button[aria-pressed='true'] { outline: 2px solid #efbc71; outline-offset: 2px; }
 .python-list { display: flex; flex-wrap: wrap; gap: 0.25rem; list-style: none; padding: 0; }
 .python-list button { display: grid; text-align: center; gap: 0.25rem; }
 .python-list [data-selected='true'] button { border-color: #efc375; background: #544a34; }

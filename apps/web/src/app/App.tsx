@@ -4,6 +4,7 @@ import { CampusHud } from '../ui/hud/CampusHud'
 import { CampusMinimap } from '../ui/minimap/CampusMinimap'
 import { WalkControls } from '../ui/hud/WalkControls'
 import { ActivityDialog } from '../ui/hud/ActivityDialog'
+import { refreshAcademicWorld, useAcademicWorld } from '../features/learning/advancementClient'
 import { campus } from '../world/config/campus'
 import { objectives, roomExit, roomStation, rooms } from '../world/interactions/districtScenes'
 import { useCampusGame } from '../world/interactions/useCampusGame'
@@ -25,6 +26,8 @@ function ViewportError({ onRetry, message }: { onRetry: () => void; message: str
 }
 
 function Viewport({ onRetry }: { onRetry: () => void }) {
+  const verified = useAcademicWorld((state) => state.value?.verified ?? false)
+  useEffect(() => { void refreshAcademicWorld().catch(() => undefined) }, [])
   const target = useCampusStore((state) => state.cameraTarget)
   const preset = useCampusStore((state) => state.graphicsPreset)
   const settings = graphicsPresets[preset]
@@ -71,6 +74,7 @@ function Viewport({ onRetry }: { onRetry: () => void }) {
       ref={focus}
       tabIndex={-1}
       data-scene={scene}
+      data-core-verified={verified}
       data-perspective={!walk ? 'map' : look.third ? 'third' : 'first'}
       data-render-status={status}
       data-reduced-motion={isMotionReduced(settings, systemMotion)}

@@ -28,10 +28,10 @@ packages/contracts/    shared API schemas or generated types
 Stage 6.5 exploration uses a fixed-step kinematic controller and a derived perspective camera. The orthographic camera is available for inspection. [Gameplay](docs/GAMEPLAY_ARCHITECTURE.md) · [Physics](docs/PHYSICS_SYSTEM.md) · [Camera](docs/CAMERA_SYSTEM.md) · [Controls](docs/CONTROL_SPECIFICATION.md)
 World coordinates use X/Z ground, Y up, north = negative Z. Define District {id, position, rotation, bounds, entrance, interactionRadius, assetId, route, accent}. Asset {id, source, localPath, license, scale, orientation, clips, status}. Player input adapter handles keyboard/touch; controller owns movement; camera reads player transform. Use delta time, clamp frame spikes, reset keys on blur. Keep per-frame transforms outside React state; update HUD only when necessary. Load interiors on demand and restore position on return. Use simplified colliders, instancing, texture budgets and disposal.
 
-## Data and API (proposed)
+## Data and API
 
 The interaction prototype loads one world scene at a time. The campus controller selects nearby actions from district configuration, remembers the exterior location, and swaps to the lazy-loaded district room after the module is available. HTML activity dialogs pause locomotion and restore viewport focus on close. The versioned local exploration record is separate from academic data.
-User, Topic, ExerciseVersion, Attempt, HintEvent, ExplanationAssessment, MasteryRecord, CompetitionSubmission, Asset-independent WorldProgress. Server owns identity, scoring, hint level and mastery. Proposed routes: GET /topics, POST /attempts, POST /attempts/{id}/run, POST /attempts/{id}/hint, POST /teach/assess, POST /mastery/verify, GET /progress, GET /leaderboard. Validate schemas, auth ownership, rate limits and idempotency. No real endpoints yet.
+The Stage 7 API uses versioned Dojo sessions, mastery attempts, verification records, Arena entries and one-time rewards. It reuses the existing learning service and adds SQLite tables through an additive migration. Lazy-loaded features sit in the existing NPC dialogs. The 3D campus reads the server’s academic snapshot through a small client store. API ownership uses a pseudonymous local learner header. Production authentication and PostgreSQL remain future deployment work. [API contracts](docs/API_CONTRACTS.md) · [Database schema](docs/DATABASE_SCHEMA.md)
 
 ## AI and code execution
 

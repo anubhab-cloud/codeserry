@@ -4,6 +4,7 @@ import { ListVisualization } from './ListVisualization'
 import { PythonLab } from './PythonLab'
 import { learningRequest } from './client'
 import type { Lesson, Progress } from './client'
+import { refreshAcademicWorld } from './advancementClient'
 
 function Classroom({ lesson, progress, updateProgress }: {
   lesson: Lesson; progress: Progress; updateProgress: (next: Progress) => void
@@ -62,7 +63,12 @@ export default function LearningActivity({ mode }: { mode: 'teacher' | 'lab' }) 
   if (error) return <><p role="alert">The learning service is unavailable.</p>
     <button type="button" onClick={() => { setError(false); setRetry((count) => count + 1) }}>Retry learning service</button></>
   if (!data) return <p role="status">Loading Python lesson…</p>
-  const updateProgress = (progress: Progress) => setData({ ...data, progress })
+  const updateProgress = (progress: Progress) => {
+    setData({ ...data, progress })
+    if (progress.practicePassed || progress.checks.length === data.lesson.topic.questions.length) {
+      void refreshAcademicWorld().catch(() => undefined)
+    }
+  }
   return mode === 'teacher'
     ? <Classroom lesson={data.lesson} progress={data.progress} updateProgress={updateProgress} />
     : <PythonLab exercise={data.lesson.exercise} progress={data.progress} updateProgress={updateProgress} />

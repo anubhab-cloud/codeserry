@@ -2,7 +2,8 @@ import { AssetModel } from '../assets/AssetModel'
 import type { TextureQuality } from '../config/graphics'
 import type { District, DistrictId } from '../config/types'
 import { Block, Disc, blockout } from '../greybox/forms'
-import { PersonMarker, Signpost, WayfindingLabel } from '../greybox/Markers'
+import { Lantern, PersonMarker, Signpost, WayfindingLabel } from '../greybox/Markers'
+import { useAcademicWorld } from '../../features/learning/advancementClient'
 import { Roof } from '../greybox/Roof'
 import { RouteSurface } from '../terrain/CampusRoutes'
 
@@ -111,6 +112,15 @@ function Arena({ district }: { district: District }) {
 const silhouettes = { learn: Temple, practice: Workshop, teach: Dojo, compete: Arena } as const
 
 export function DistrictGreybox({ district, textureQuality }: { district: District; textureQuality: TextureQuality }) {
+  const milestone = useAcademicWorld(({ value }) => {
+    if (!value) return false
+    switch (district.id) {
+      case 'learn': return value.progress.checks.length >= 3
+      case 'practice': return value.progress.practicePassed
+      case 'teach': return value.teachingReady
+      case 'compete': return value.awards.some(({ id }) => id === 'arena')
+    }
+  })
   const Silhouette = silhouettes[district.id]
   const threshold = district.entrance[1] - district.position[1]
   const depth = district.dimensions[2]
@@ -132,6 +142,13 @@ export function DistrictGreybox({ district, textureQuality }: { district: Distri
           <meshBasicMaterial color={district.accent} />
         </mesh>
         <Signpost at={[2.9, 0, depth / 2 + approach - 0.4]} accent={district.accent} />
+        {district.id === 'learn' && [-1, 1].map((side) => (
+          <Lantern key={side} at={[side * 2.35, 0, depth / 2 + approach * 0.45]} lit={milestone} />
+        ))}
+        {district.id !== 'learn' && milestone &&
+          <WayfindingLabel at={[-2.7, 1.85, depth / 2 + approach]} width={3.5}
+            name={{ practice: 'Lab online', teach: 'Mentor recognized', compete: 'Challenger ranked' }[district.id]}
+            accent={district.accent} />}
       </group>
       <WayfindingLabel at={[district.position[0], district.dimensions[1] + (district.id === 'compete' ? 0 : 0.8), district.position[2]]}
         name={labels[district.id]} accent={district.accent} />

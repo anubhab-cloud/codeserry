@@ -16,7 +16,9 @@ python -m pip install -r requirements.txt
 python -m uvicorn learning.main:app --host 127.0.0.1 --port 8006
 ```
 
-Talk to Sensei in Knowledge Temple to open the lesson. Talk to Kaito in Innovation Workshop to run the starter code, request a hint and submit a correction. The local API stores progress in SQLite. It evaluates a bounded set of list-lesson operations and does not execute arbitrary Python. Keep it on loopback for this prototype.
+Talk to Sensei in Knowledge Temple and pass the Python indexing checks. At Innovation Workshop, run Kaito’s starter, request a hint and submit a portable correction. Teach Sora at Mentor Dojo, then take the independent assessment to activate the Knowledge Core. Visit Ren in Battle Arena for timed coding and debugging challenges and their leaderboards. The loopback API stores progress in SQLite and evaluates a bounded subset of Python list operations.
+
+[Stage 7 walkthrough](docs/DEMO_FLOW.md) · [Assessment policy](docs/MASTERY_ENGINE.md) · [Arena rules](docs/COMPETITION_ENGINE.md)
 
 The built-in coach works without credentials. Set `OPENAI_API_KEY` and `CODYSSEY_COACH_MODEL` in the API process environment to enable optional selection from approved teaching cards. The provider receives only the curated cards and their question identifier.
 

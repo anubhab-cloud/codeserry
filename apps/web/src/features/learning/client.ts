@@ -47,6 +47,10 @@ export async function learningRequest<T>(path: string, body?: object, signal?: A
   })
   if (!response.ok) {
     if (response.status === 429) throw new Error('The lab is busy. Wait a moment and try again.')
+    if ([404, 409, 410].includes(response.status)) {
+      const error = await response.json().catch(() => null) as { detail?: unknown } | null
+      if (typeof error?.detail === 'string' && error.detail.length <= 240) throw new Error(error.detail)
+    }
     throw new Error('The learning service could not complete the request.')
   }
   if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('The learning service is unavailable.')

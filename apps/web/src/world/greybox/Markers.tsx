@@ -38,11 +38,16 @@ export function WayfindingLabel({ at, name, accent, width = 10.4 }: {
   )
 }
 
-export function Lantern({ at }: { at: Point3 }) {
+export function Lantern({ at, lit }: { at: Point3; lit?: boolean }) {
   return (
     <group position={[...at]}>
       <Block size={[0.32, 1.42, 0.32]} at={[0, 0.71, 0]} color={blockout.darkTimber} />
-      <Block size={[0.58, 0.49, 0.58]} at={[0, 1.63, 0]} color="#efbc71" />
+      {lit === undefined ? <Block size={[0.58, 0.49, 0.58]} at={[0, 1.63, 0]} color="#efbc71" /> : (
+        <mesh position-y={1.63}>
+          <boxGeometry args={[0.58, 0.49, 0.58]} />
+          <meshStandardMaterial color={lit ? '#efbc71' : '#886f56'} emissive="#ffad60" emissiveIntensity={lit ? 0.9 : 0} />
+        </mesh>
+      )}
       <Block size={[0.76, 0.21, 0.76]} at={[0, 1.98, 0]} color={blockout.roofEdge} />
     </group>
   )

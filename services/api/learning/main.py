@@ -15,6 +15,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from .coach import choose_explanation
 from .curriculum import ANSWERS, COACHING, EXERCISE, TOPIC
 from .evaluator import LessonError, evaluate, off_by_one_pattern, parse
+from .advancement import install as install_advancement
 
 app = FastAPI(title="CODYSSEY Learning", docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
@@ -169,3 +170,6 @@ def hint(attempt: UUID, request: Request):
             return {"tier": len(options), "message": "Try another edit and run it to get fresh feedback.", "exhausted": True}
         db.execute("UPDATE attempts SET hints=hints+1 WHERE id=?", (attempt.hex,))
     return {"tier": used + 1, "message": options[used], "exhausted": False}
+
+
+install_advancement(app, database, learner_id, read_body, limit_requests, progress_for)

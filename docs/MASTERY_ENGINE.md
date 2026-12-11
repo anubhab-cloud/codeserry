@@ -1,0 +1,5 @@
+# Mastery engine
+
+The server requires the three Temple checks, a portable successful Workshop submission, Sora’s teaching evidence and a correct empty-list prediction before issuing an independent assessment. The current attempt resumes on repeated requests. A failed attempt opens a different variant from the three reviewed strided-list exercises. Variants share the same topic and cover empty, short and varied inputs.
+
+Independent mode offers instructions, a plain-text editor, and a conceptual boundary question. A pass requires all five private execution tests, the correct first invalid non-negative index for the public example, and a supported explanation of why that index lies outside the list. The API stores the attempt and its outcome. The same transaction creates the learner/topic/version verification record and grants the corresponding achievement. A repeated submission returns its original outcome. The workspace offers review guidance after a failure. Verification represents evidence for this assessment version.

@@ -12,6 +12,8 @@ All stages planned. Four parallel roles: A world/art; B gameplay/UI; C AI pedago
 | 6 Learning | one lesson, lab, safe runner, policy-controlled hints | actual tests and hint boundary verified |
 | 6.5 Immersive gameplay | first-person camera, fixed-step walking physics, touch look and aimed interactions | eye-level gameplay and learning regression evidence approved |
 | 7 Teach/mastery | rubric, unseen assessment, leaderboard, persisted progress | full demo cycle passes |
-| 8 Polish | core/lantern progression, accessibility, mobile QA, demo | test evidence and known limitations recorded |
+| 8 Polish | physical-device performance, accessible controls and dialogs, progression art, demo rehearsal | approval to start and measured release evidence |
 
 Keep changes narrow. If time runs short, prioritize complete one-topic journey over decorative effects, extra interiors or multiplayer. End each stage with BUILD_STATUS update and actual checks; do not claim deployment until verified.
+
+Stage 7 is ready for local acceptance. Stage 8 should verify the journey on physical phones and GPU-backed desktop browsers, assess keyboard and screen reader workflows, and rehearse the full route without shortcuts. A hosted pilot also needs authenticated accounts, database deployment, abuse controls and learner-data handling.

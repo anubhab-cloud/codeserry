@@ -163,7 +163,7 @@ test('moves with the joystick in a touch viewport', async ({ browser }, testInfo
   }
 })
 
-test('enters each district, opens its scripted activity and returns to campus', async ({ page }, testInfo) => {
+test('enters each district, opens its activity and returns to campus', async ({ page }, testInfo) => {
   await page.goto('/')
   await checkViewport(page)
   await page.getByLabel('Go to district').selectOption('guide')
@@ -210,6 +210,7 @@ test('keeps the campus active when a district module fails to load', async ({ pa
 })
 
 test('opens a mobile interior and leaves an activity after typing', async ({ browser }, testInfo) => {
+  test.skip(process.env.CODYSSEY_TEST_LEARNING !== '1', 'Requires the local reverse classroom API.')
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
   try {
     const page = await context.newPage()
@@ -222,9 +223,11 @@ test('opens a mobile interior and leaves an activity after typing', async ({ bro
     await page.getByRole('button', { name: /Talk to Sora/ }).tap()
     await page.getByRole('button', { name: 'Continue', exact: true }).tap()
     await page.getByLabel('Explain the root cause').fill('WASD should stay in this text field.')
-    await page.getByRole('button', { name: 'Show scripted follow-up' }).tap()
+    await page.getByLabel('Propose a correction').fill('for value in nums:\n    print(value)')
+    await page.getByRole('button', { name: 'Send explanation' }).tap()
+    await expect(page.getByText('Provisional explanation evidence')).toBeVisible()
     await expect(page.getByLabel('Explain the root cause')).toHaveValue('WASD should stay in this text field.')
-    await page.screenshot({ path: testInfo.outputPath('stage-5-mobile-activity.png') })
+    await page.screenshot({ path: testInfo.outputPath('stage-7-mobile-dojo.png') })
     await page.getByRole('button', { name: 'Return to world' }).tap()
     await expect(page.getByRole('button', { name: /Talk to Sora/ })).toBeVisible()
   } finally {

@@ -1,6 +1,23 @@
 # Build status
 
-**2026-12-11 · Stage 6.5 immersive gameplay ready for review**
+**2026-12-11 · Stage 7 local learning journey ready for review**
+
+## Stage 7 reverse classroom and Arena
+
+- Added Sora’s guided turn-taking and provisional four-criterion explanation rubric. The server checks the proposed correction, adapts the next question to missing evidence, and persists submitted dialogue. The selected scenario covers zero-based indexing, list length and off-by-one loops.
+- Added an independent assessment with three reviewed variants. The server requires the Temple checks, successful Workshop practice, a complete Dojo explanation and an empty-list prediction. Verification requires five private execution passes plus a correct boundary answer and supported explanation. Mastery, achievements and XP use versioned database records.
+- Added Coding Challenge and Debugging Duel with persistent 15-minute server deadlines, a public run, five private scoring cases, one scored submission per challenge, and real alias-based leaderboards. The Knowledge Tree shows topic dependencies and review guidance. Authoritative milestones change Temple lanterns, district markers and the Knowledge Core.
+- The local service uses a pseudonymous learner key and SQLite. The prototype supports the bounded lists subset, one teaching scenario and English explanation patterns. A live model request, physical-device performance, production authentication and PostgreSQL are outside the verified scope.
+
+### Stage 7 verification
+
+- Lint, strict TypeScript, 14 Vitest checks, the Vite production build and 21 Python tests passed. API tests exercise cross-learner ownership, stale writes, forged grading fields, an instruction override, hardcoded outputs, one-time rewards, case counts, deadline enforcement and ranking order.
+- All 13 Chrome scenarios passed. They cover the desktop learning cycle with actual API responses, a touch-emulated Dojo and lab, and the existing eye-level gameplay regressions. The learning scenario uses direct district access. The walkthrough in [Demo flow](DEMO_FLOW.md) supports manual exploration.
+- The lazy Dojo and Arena bundles are approximately 2.46 and 1.90 kB gzip. The build still warns about the 243 kB gzip avatar and 642 kB gzip Monaco chunks. The 60-interval sample at spawn in Chrome 158, 1440 × 900 and Balanced settings on Windows with SwiftShader software rendering measured 169.7 ms median, 194 ms p95 and about 5.9 FPS. Physical-device performance and memory remain open.
+
+[Sora’s misconception](evidence/stage-7-sora.png) · [Adaptive clarification and feedback](evidence/stage-7-clarification.png) · [Empty-list follow-up](evidence/stage-7-followup.png) · [Independent assessment](evidence/stage-7-assessment.png) · [Mastery and Knowledge Tree](evidence/stage-7-mastery.png) · [Independent Thinker achievement](evidence/stage-7-achievement.png) · [Active Knowledge Core](evidence/stage-7-core.png) · [Arena selection](evidence/stage-7-arena.png) · [Workspace and public tests](evidence/stage-7-arena-workspace.png) · [Scored submission and leaderboard](evidence/stage-7-leaderboard.png) · [Mobile Dojo](evidence/stage-7-mobile-dojo.png)
+
+[Assessment rubric](ASSESSMENT_RUBRIC.md) · [Mastery engine](MASTERY_ENGINE.md) · [API contracts](API_CONTRACTS.md) · [Database migration](DATABASE_SCHEMA.md) · [Stage 8 readiness](ROADMAP.md)
 
 ## Stage 6.5 immersive gameplay
 
