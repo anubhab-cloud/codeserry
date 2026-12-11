@@ -22,6 +22,16 @@ export type Action =
   | { id: 'exit'; label: string }
   | { id: 'talk'; station: StationId; label: string }
 
+export function actionPoint(action: Action): Point3 {
+  if (action.id === 'entry') {
+    const district = campus.districts.find(({ id }) => id === action.district)!
+    const [x, y, z] = district.entrance
+    return [x + Math.sin(district.rotationY) * 0.55, y + 1.35, z + Math.cos(district.rotationY) * 0.55]
+  }
+  const [x, y, z] = action.id === 'exit' ? roomExit : action.station === 'guide' ? campus.spawn.guide : roomNpc
+  return [x, y + 1.42, z]
+}
+
 export function nearbyAction(scene: SceneId, [x, , z]: Point3): Action | undefined {
   const distance = ([px, , pz]: Point3) => Math.hypot(x - px, z - pz)
   if (scene === 'campus') {
@@ -42,8 +52,16 @@ export function nearbyAction(scene: SceneId, [x, , z]: Point3): Action | undefin
 export function roomHeight(x: number, z: number): number | undefined {
   if (Math.abs(x) > 8.6 || Math.abs(z) > 11.1) return
   if (Math.abs(x) > 3.15 && Math.abs(x) < 7.6 && [-3, 0, 3, 6].some((row) => Math.abs(z - row) < 0.87)) return
-  if (z < -7.35 || Math.hypot(x - roomNpc[0], z - roomNpc[2]) < 0.68) return
+  if (z < -10.15 || Math.hypot(x - roomNpc[0], z - roomNpc[2]) < 0.68) return
+  if (Math.abs(x) < 5.4 && z < -7.35) {
+    if (z <= -7.7) return 0.28
+    if (Math.abs(x) < 1.8) return 0.18
+  }
   return 0.08
+}
+
+export function roomCeiling(x: number, z: number) {
+  return Math.abs(x) < 8.5 && z < -9.9 ? 2.25 : 3.85
 }
 
 export const objectives = [

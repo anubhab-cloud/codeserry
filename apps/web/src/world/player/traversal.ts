@@ -3,8 +3,10 @@ import { trees, arrivalLanterns, plazaSignposts, plazaBenches } from '../config/
 import type { Point3 } from '../config/types'
 import { bridgeDeckHeight } from '../terrain/routeProfile'
 import { terrainHeightAt } from '../terrain/terrainProfile'
+import { playerConfig } from './gameplayPhysics'
 
-const clearance = 0.34
+const clearance = playerConfig.radius
+const smallObstacles = [...arrivalLanterns, ...plazaSignposts.map(({ at }) => at), campus.spawn.guide]
 
 export function walkableHeight(x: number, z: number): number | undefined {
   if (Math.abs(x) > campus.dimensions.width / 2 - clearance ||
@@ -15,7 +17,7 @@ export function walkableHeight(x: number, z: number): number | undefined {
   if (Math.abs(z - gate.position[2]) < 0.75 + clearance &&
       Math.abs(Math.abs(x) - (gate.opening / 2 + 0.48)) < 0.75 + clearance) return
   if (trees.some(([tx, tz, height]) => Math.hypot(x - tx, z - tz) < clearance + height * 0.07)) return
-  if ([...arrivalLanterns, ...plazaSignposts.map(({ at }) => at)]
+  if (smallObstacles
     .some(([px, , pz]) => Math.hypot(x - px, z - pz) < clearance + 0.2)) return
   if (plazaBenches.some(({ at: [px, , pz], rotationY }) => {
     const dx = x - px

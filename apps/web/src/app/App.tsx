@@ -10,6 +10,8 @@ import { useCampusGame } from '../world/interactions/useCampusGame'
 import { graphicsPresets, isMotionReduced } from '../world/config/graphics'
 import { useReducedMotion } from '../world/config/useReducedMotion'
 import { RenderBoundary } from './RenderBoundary'
+import { GameplaySettings } from '../ui/hud/GameplaySettings'
+import { defaultLook, readLook, requestViewLock, saveLook, unlockView, type LookSettings } from '../world/player/lookInput'
 
 const WorldViewport = lazy(() => import('../world/scene/WorldViewport'))
 
@@ -33,14 +35,29 @@ function Viewport({ onRetry }: { onRetry: () => void }) {
   const focus = useRef<HTMLDivElement>(null)
   const game = useCampusGame(focus)
   const { walk, scene, action, activity, loading } = game
+  const [look, setLook] = useState(readLook)
+  const [lock, setLock] = useState(false)
+  const [panel, setPanel] = useState<'map' | 'settings' | null>(null)
+  function changeLook(settings: LookSettings) { setLook(settings); saveLook(settings) }
+  function closePanel() { setPanel(null); focus.current?.focus() }
+  function resume() {
+    const canvas = focus.current?.querySelector('canvas')
+    if (canvas) requestViewLock(canvas)
+    focus.current?.focus()
+  }
   const reducedMotion = isMotionReduced(settings, systemMotion)
   const next = objectives.find(({ id }) => !game.progress.includes(id))
   const objective = next?.id
   useEffect(() => { useCampusStore.setState({ objective }) }, [objective])
   const onInteractKey = useEffectEvent((event: KeyboardEvent) => {
-    if (status !== 'ready' || event.repeat || event.key.toLowerCase() !== 'e' ||
+    if (status !== 'ready' || event.repeat || activity || loading ||
       (event.target instanceof HTMLElement && event.target.closest('button, select, input, textarea, dialog, [contenteditable]'))) return
-    game.interact()
+    const key = event.key.toLowerCase()
+    if (key === 'escape' && panel) { closePanel(); return }
+    if (key === 'm') { unlockView(); setPanel(panel === 'map' ? null : 'map'); return }
+    if (panel || !walk) return
+    if (key === 'v') changeLook({ ...look, third: !look.third })
+    if (key === 'e') game.interact()
   })
   useEffect(() => {
     const listener = (event: KeyboardEvent) => onInteractKey(event)
@@ -54,17 +71,24 @@ function Viewport({ onRetry }: { onRetry: () => void }) {
       ref={focus}
       tabIndex={-1}
       data-scene={scene}
+      data-perspective={!walk ? 'map' : look.third ? 'third' : 'first'}
       data-render-status={status}
       data-reduced-motion={isMotionReduced(settings, systemMotion)}
     >
       <Suspense>
         <WorldViewport target={target} settings={settings} onReady={onReady} onContextLost={onContextLost}
-          walk={status === 'lost' ? null : walk} scene={scene} paused={loading || !!activity}
-          reducedMotion={reducedMotion} onPosition={game.onPosition} />
+          walk={status === 'lost' ? null : walk} scene={scene} paused={loading || !!activity || !!panel}
+          reducedMotion={reducedMotion} onPosition={game.onPosition} view={{
+            settings: look, onLock: setLock, onActivate: game.interact,
+          }} />
       </Suspense>
-      {status === 'ready' && !loading && !activity && (
+      {walk && status === 'ready' && !loading && !activity && !panel && <span className="crosshair" aria-hidden="true" />}
+      {status === 'ready' && !loading && !activity && !panel && (
         <div className="walk-overlay">
           {walk ? <>
+            {!lock && <button className="mouse-resume" type="button" onClick={resume}>Resume mouse look</button>}
+            <button type="button" onClick={() => { unlockView(); setPanel('map') }}>Map</button>
+            <button type="button" onClick={() => { unlockView(); setPanel('settings') }}>Settings</button>
             {scene === 'campus' ? <>
               <button type="button" onClick={game.inspect}>Inspect campus</button>
               <button type="button" onClick={() => game.start(campus.spawn.position)}>Reset to spawn</button>
@@ -75,6 +99,8 @@ function Viewport({ onRetry }: { onRetry: () => void }) {
                   game.start([x - 1.3, y, z + 0.8])
                 }
                 else if (choice === 'plaza') game.start([0, 0, 7])
+                else if (choice === 'west-bridge') game.start(campus.pathNodes['west-south'])
+                else if (choice === 'east-bridge') game.start(campus.pathNodes['east-south'])
                 else {
                   const district = campus.districts.find(({ id }) => id === choice)
                   if (district) game.start(district.interaction.center)
@@ -82,6 +108,7 @@ function Viewport({ onRetry }: { onRetry: () => void }) {
               }}>
                 <option value="" disabled>Choose destination</option>
                 <option value="guide">Hikari · South Gate</option><option value="plaza">Knowledge Plaza</option>
+                <option value="west-bridge">West bridge approach</option><option value="east-bridge">East bridge approach</option>
                 {campus.districts.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
               </select></label>
             </> : <>
@@ -95,6 +122,12 @@ function Viewport({ onRetry }: { onRetry: () => void }) {
           </> : <button type="button" onClick={() => game.start(campus.spawn.position)}>Walk campus</button>}
         </div>
       )}
+      {panel && <div className="viewport-message gameplay-panel">
+        {panel === 'map' ? <section><h2>Campus map</h2><CampusMinimap />
+          <p>Use the district selector in exploration for direct navigation.</p></section>
+          : <GameplaySettings settings={look} update={changeLook} reset={() => changeLook(defaultLook)} />}
+        <button type="button" onClick={closePanel}>Return to exploration</button>
+      </div>}
       {walk && status === 'ready' && <div className="quest-tracker">
         <strong>{scene === 'campus' ? 'Knowledge Campus' : rooms[scene].name}</strong>
         <span>Journey of Knowledge · {game.progress.length}/{objectives.length}</span>

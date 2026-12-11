@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { PointerEvent } from 'react'
-import { setTouchInput } from '../../world/player/walkInput'
+import { queueJump, setTouchInput, setTouchStance } from '../../world/player/walkInput'
 
 export function WalkControls() {
   const [offset, setOffset] = useState([0, 0])
@@ -22,7 +22,13 @@ export function WalkControls() {
         onLostPointerCapture={release} onPointerUp={release} onPointerCancel={release}>
         <span style={{ transform: `translate(${offset[0]}px, ${offset[1]}px)` }} />
       </div>
-      <p>WASD, arrow keys or joystick</p>
+      <div className="touch-actions">
+        <button type="button" onClick={queueJump}>Jump</button>
+        {(['sprint', 'crouch'] as const).map((kind) => <button key={kind} type="button"
+          onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); setTouchStance(kind, true) }}
+          onPointerUp={() => setTouchStance(kind, false)} onLostPointerCapture={() => setTouchStance(kind, false)}
+          onPointerCancel={() => setTouchStance(kind, false)}>{kind === 'sprint' ? 'Sprint' : 'Crouch'}</button>)}
+      </div>
     </div>
   )
 }

@@ -1,6 +1,10 @@
 # Verification plan
 
+Stage 6.5 adds checks for pointer capture and release, touch free look, map return, perspective switching, yaw-relative diagonal direction, gravity and ceilings, crouch clearance, wall sliding, stairs and crossing both bridge profiles. The backend and learning browser suite remain regression gates.
+
 The interaction prototype has browser checks for four district entries and returns, scripted stations, quest completion and reload persistence, a failed district import, and touch-emulated activity typing. Physical-device input, repeated-entry memory profiling and final art performance remain separate checks.
+
+Run `python -m pytest -q` from `services/api/` for the learning API and evaluator checks. With the API running on port 8006, set `CODYSSEY_TEST_LEARNING=1` before running the production browser suite to include the classroom and lab flows. The tests cover error output, attempt-scoped hints, hidden evaluation, save and reopen, and the touch editor. A live model call and arbitrary Python sandbox verification are outside those checks.
 
 - Build: dependency lock, lint, strict typecheck, unit tests and production bundle.
 - World: spawn is valid, walk to all districts via bridges, no clip through walls or fall into water, reset position works, scene transitions restore location; check real bounding boxes.

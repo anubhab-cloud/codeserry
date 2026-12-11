@@ -10,6 +10,7 @@ All stages planned. Four parallel roles: A world/art; B gameplay/UI; C AI pedago
 | 4 Art | approved models, gardens, lighting, atmosphere | visual coherence and measured performance |
 | 5 UI/interactions | HUD, minimap, dialogue, direct navigation, transitions | keyboard/touch and return position work |
 | 6 Learning | one lesson, lab, safe runner, policy-controlled hints | actual tests and hint boundary verified |
+| 6.5 Immersive gameplay | first-person camera, fixed-step walking physics, touch look and aimed interactions | eye-level gameplay and learning regression evidence approved |
 | 7 Teach/mastery | rubric, unseen assessment, leaderboard, persisted progress | full demo cycle passes |
 | 8 Polish | core/lantern progression, accessibility, mobile QA, demo | test evidence and known limitations recorded |
 

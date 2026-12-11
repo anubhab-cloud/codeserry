@@ -1,6 +1,33 @@
 # Build status
 
-**2026-12-11 · Stage 5 interactive campus prototype**
+**2026-12-11 · Stage 6.5 immersive gameplay ready for review**
+
+## Stage 6.5 immersive gameplay
+
+- Replaced the high orthographic walking camera with first-person perspective. Click to capture the mouse, drag when capture is unavailable, or look by dragging the right side on touch. The map and inspection views are separate from normal exploration. The third-person camera reuses the same input and player transform.
+- Added fixed-step kinematic walking, sprint, crouch, gravity, jump, stair stepping, slope checks, world and water limits, bridge grounding, wall sliding and safe recovery. Collision reuses the authored terrain and static scene profiles. It uses a humanoid footprint plus overhead clearance. It does not use Rapier rigid bodies.
+- Added a centred interaction ray with scene obstruction checks during free look. Direct navigation preserves proximity interaction. Maps, menus, NPC dialogue and learning activities pause movement and release mouse capture. The lab retains its last result and hint history while navigating the world in the same browser tab.
+- Added a procedural sky and visible indoor steps and beams. The avatar uses an authored stride fallback in third person. Full mesh collision, additional animation clips, spatial audio, dynamic props, and representative physical-device measurements remain open.
+
+[Gameplay architecture](GAMEPLAY_ARCHITECTURE.md) · [Physics](PHYSICS_SYSTEM.md) · [Camera](CAMERA_SYSTEM.md) · [Controls](CONTROL_SPECIFICATION.md)
+
+### Stage 6.5 verification
+
+- Strict type checking, lint and the production build passed. Vitest passed 14 checks and Python passed 12. Chromium passed 13 browser scenarios spanning pointer lock, touch look, map return, camera switching, district entry and return, the quest, classroom, Monaco, saved drafts and server-side lab evaluation.
+- A 60-interval sample in Chrome 158 on Windows at 1440 × 900, Balanced quality and SwiftShader software rendering measured 175.7 ms median and 187.9 ms p95. This is a software-only desktop sample. No hardware desktop or physical-phone FPS target was verified. The build still flags the lazy 3D and Monaco chunks.
+- The eye-level walkthrough uses the live game canvas and includes bridge movement, a stair climb and an educational room. It is a canvas-only recording. The tests cover the configured collision samples. Final-model clearances, every browser's pointer lock behavior and full landscape mobile ergonomics remain open.
+
+[Torii](evidence/stage-65-torii.png) · [Through the gate](evidence/stage-65-through-gate.png) · [Temple](evidence/stage-65-temple.png) · [Knowledge Core](evidence/stage-65-knowledge-core.png) · [West bridge](evidence/stage-65-west-bridge.png) · [East bridge](evidence/stage-65-east-bridge.png) · [River](evidence/stage-65-river.png) · [Dojo](evidence/stage-65-dojo.png) · [Workshop entry](evidence/stage-65-workshop-entry.png) · [Classroom](evidence/stage-65-classroom.png) · [NPC](evidence/stage-65-npc.png) · [Stairs](evidence/stage-65-stairs.png) · [Third person](evidence/stage-65-shoulder.png) · [Touch](evidence/stage-65-touch.png) · [Activity](evidence/stage-65-activity.png) · [Gameplay recording](evidence/stage-65-walkthrough.webm)
+
+## Python lists, indexing and iteration
+
+- The Knowledge Temple now serves a versioned Python curriculum with list inspection, stepping and playback, knowledge checks and adaptive feedback. The Workshop uses locally bundled Monaco 0.53.0 with a plain-text option and saved drafts. The initial example produces four printed lines followed by an actual evaluator `IndexError`.
+- The loopback FastAPI service interprets bounded list-lesson operations from Python AST nodes. It limits source size, AST size, step count, integer magnitude, output and request rate. Arbitrary Python execution remains disabled because a reviewed execution sandbox is unavailable. The API evaluates the public example and private fixtures deterministically and returns only a private-test aggregate. Local SQLite stores attempt summaries and progress by lesson version.
+- Hint tiers are derived from bounded structural and runtime evidence and capped per attempt. The optional Responses API adapter selects a reviewed teaching card from curated choices. The local preview uses rule-based coaching. The mocked contract and fallback passed tests. No live provider request was made.
+- Stage 5 baseline passed nine browser scenarios before edits. During Stage 6, all nine campus scenarios passed again. Final desktop and touch-emulated learning scenarios passed after fixing the fallback editor label. The production build, strict type check, lint, 10 frontend unit tests and 12 Python tests passed. The live localhost proxy returned the curriculum through port 5180.
+- Vite still warns about large chunks. Monaco is lazy-loaded, with a 642 kB gzip editor chunk and a separate worker. Physical-device timing and an authenticated deployment with PostgreSQL were outside local verification.
+
+[Classroom](evidence/stage-6-classroom.png) · [Monaco and hint](evidence/stage-6-monaco.png) · [Submitted lab](evidence/stage-6-lab.png) · [Touch lab](evidence/stage-6-mobile-lab.png)
 
 ## Interactive campus
 

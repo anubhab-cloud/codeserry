@@ -7,6 +7,7 @@ import type { CameraTarget } from '../interactions/cameraTargets'
 import { CampusGreybox } from './CampusGreybox'
 import type { Point3 } from '../config/types'
 import { validWalkStart, WalkingPlayer } from '../player/WalkingPlayer'
+import type { GameplayView } from '../player/WalkingPlayer'
 import { roomHeight, type SceneId } from '../interactions/districtScenes'
 import { Avatar } from '../player/Avatar'
 import { campus } from '../config/campus'
@@ -48,25 +49,26 @@ interface WorldViewportProps extends LifecycleProps {
   scene: SceneId
   paused: boolean
   reducedMotion: boolean
-  onPosition: (position: Point3) => void
+  onPosition: (position: Point3, targeted?: boolean) => void
+  view: GameplayView
 }
 
-export default function WorldViewport({ target, settings, onReady, onContextLost, walk, scene, paused, reducedMotion, onPosition }: WorldViewportProps) {
+export default function WorldViewport({ target, settings, onReady, onContextLost, walk, scene, paused, reducedMotion, onPosition, view }: WorldViewportProps) {
   return (
     <Canvas
       aria-hidden="true"
       dpr={[...settings.dpr]}
       shadows={settings.shadowResolution > 0}
       gl={{ antialias: settings.antialias }}
-      frameloop={walk ? 'always' : 'demand'}
+      frameloop={walk && !paused ? 'always' : 'demand'}
       fallback={<p role="alert" className="viewport-message">This browser cannot display the 3D view.</p>}
     >
       {walk
         ? <WalkingPlayer key={walk.attempt} start={scene === 'campus' ? validWalkStart(walk.start) : walk.start}
           heightAt={scene === 'campus' ? undefined : roomHeight} arrival={walk.arrival} paused={paused}
-          reducedMotion={reducedMotion} onPosition={onPosition} />
+          reducedMotion={reducedMotion} onPosition={onPosition} scene={scene} view={view} />
         : <CampusCamera target={target} />}
-      <Environment settings={settings} />
+      <Environment settings={settings} outdoor={scene === 'campus' && !!walk} sceneKey={scene} />
       {scene === 'campus' ? <>
         <CampusGreybox textureQuality={settings.textureQuality} />
         <Avatar at={campus.spawn.guide} yaw={-0.55} color="#ca985e" />

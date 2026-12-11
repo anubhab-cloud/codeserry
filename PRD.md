@@ -16,6 +16,8 @@ P0 campus: spawn, plaza, four districts, responsive HUD, desktop/mobile input, c
 - Master: require a separate unseen variant passed without solution-revealing assistance plus explanation criteria; XP alone is not proof. Persist server-verified state; activate corresponding world landmark.
 
 ## Quality targets (provisional)
+
+Stage 6.5 exploration defaults to a human-scale perspective camera and camera-relative movement. Mouse or touch free look remains available through exterior and interior scenes. Overhead views support maps and inspection. Activity dialogs release the cursor and pause movement.
 All four districts accessible from spawn; no path blockers or fall-through; mobile touch and keyboard usable; reduced motion; direct navigation without requiring precise 3D movement; target 30 FPS on representative mid-range mobile and 60 FPS desktop, measured rather than claimed. Track actual load times and device specs.
 
 ## Success demo

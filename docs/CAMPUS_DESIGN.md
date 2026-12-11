@@ -51,7 +51,7 @@ The plaza is the route junction. Pedestrian circulation goes around the Core ped
 Vermilion #B74438; Sakura #E8A9BD; Bamboo #52765A; Sandstone #D8C5A4; Timber #543E32; Knowledge cyan #67D9D4; Mentor purple #9274BA; Gold #D9AC59. Preserve material consistency; accent colors never sole indicator of meaning.
 
 ## Camera and interaction
-Elevated third-person/isometric-style camera (initial pitch ~45°, yaw ~45°, adjust after tests), smooth follow and bounded zoom. WASD/arrows, E or tap for interaction, M for minimap, virtual joystick and direct district selection. Handle occlusion by camera adjustment/fade. Pause input in dialogs; allow ESC close. Label entrances and show objective without blocking scene. Distinct silhouettes and landmarks guide navigation. Ambient petals, river, flags, lanterns and NPC idle only after movement works; reduced-motion mode disables nonessential effects.
+Default exploration places the perspective camera at eye height. Use mouse or touch free look, camera-relative WASD or arrows, E or tap for interaction, M for the map, and V for optional third person. Overhead views support map inspection. Pause movement and release pointer capture in dialogs. Preserve direct district selection and reduced motion. [Camera](CAMERA_SYSTEM.md) · [Controls](CONTROL_SPECIFICATION.md)
 
 ## Progression
 

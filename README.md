@@ -4,7 +4,21 @@
 
 An AI-powered 3D educational universe by ExecuteOrExit (Team 0014), CMRIT CodeRush 2.0. Students learn, practice, teach AI and compete in a living Neo-Japanese campus. The distinctive feature is reverse teaching with independent mastery verification, not just XP or passing tests.
 
-**Status:** Interactive campus prototype. The avatar starts at the south gate and walks toward the Torii. Use WASD, the arrow keys, or the touch joystick, then E or the contextual button to interact. The district selector offers direct access to each entrance. See [build status](docs/BUILD_STATUS.md) for verification and remaining work.
+**Status:** First-person campus prototype. Click the world for mouse look. Use WASD or the touch joystick to move, E to interact, V for third person and M for the map. Drag to look on touch or when pointer capture is unavailable. [Controls](docs/CONTROL_SPECIFICATION.md) · [Build status](docs/BUILD_STATUS.md)
+
+## Run the Python learning cycle
+
+Keep the campus preview running and start the learning API from the repository root in a second terminal.
+
+```sh
+cd services/api
+python -m pip install -r requirements.txt
+python -m uvicorn learning.main:app --host 127.0.0.1 --port 8006
+```
+
+Talk to Sensei in Knowledge Temple to open the lesson. Talk to Kaito in Innovation Workshop to run the starter code, request a hint and submit a correction. The local API stores progress in SQLite. It evaluates a bounded set of list-lesson operations and does not execute arbitrary Python. Keep it on loopback for this prototype.
+
+The built-in coach works without credentials. Set `OPENAI_API_KEY` and `CODYSSEY_COACH_MODEL` in the API process environment to enable optional selection from approved teaching cards. The provider receives only the curated cards and their question identifier.
 
 ## Run the campus preview
 
@@ -50,7 +64,7 @@ apps/web/
       greybox/           Torii, plaza, roofs and wayfinding forms
       assets/            Asset types, manifest, variants and model loader
       player/            Initial spawn transform
-      camera/            Orthographic camera framing
+      camera/            Campus inspection framing
       interactions/      Config-driven camera targets
       effects/           Lighting, shadow and fog configuration
   public/assets/         Buildings, characters, vegetation, environment, textures and animations

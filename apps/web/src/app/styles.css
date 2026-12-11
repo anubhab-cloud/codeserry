@@ -39,6 +39,18 @@
   touch-action: none;
 }
 .walk-joystick span { width: 2rem; aspect-ratio: 1; border-radius: 50%; background: #a1c9b9; }
+.viewport-renderer canvas { touch-action: none; }
+.crosshair { position: absolute; top: 50%; left: 50%; width: 5px; height: 5px; transform: translate(-50%, -50%); background: #fff3cc; border-radius: 50%; box-shadow: 0 0 0 1px #172724; pointer-events: none; }
+.gameplay-panel { z-index: 4; overflow: auto; display: block; text-align: left; padding: 1.3rem; }
+.gameplay-panel label { display: block; padding-block: 0.25rem; }
+.touch-actions { display: flex; flex-wrap: wrap; gap: 0.25rem; touch-action: none; }
+@media (pointer: fine) { .touch-actions, .walk-controls .walk-joystick { display: none; } }
+@media (pointer: coarse) {
+  .walk-overlay .mouse-resume { display: none; }
+  .walk-controls { display: flex; align-items: end; justify-content: space-between; width: 100%; }
+  .walk-overlay { gap: 0.28rem; }
+  .walk-overlay button, .walk-overlay select { font-size: 0.78rem; }
+}
 
 .quest-tracker {
   position: absolute; top: 0.7rem; left: 0.7rem; display: grid; gap: 0.2rem;
@@ -60,6 +72,22 @@
 .activity-dialog label { display: block; margin-block: 0.7rem; }
 .activity-dialog textarea { display: block; width: 100%; margin-top: 0.3rem; padding: 0.5rem; font: inherit; }
 .activity-dialog pre { white-space: pre-wrap; }
+.learning-dialog { width: min(76rem, calc(100% - 1rem)); }
+.learning-layout { display: grid; grid-template-columns: minmax(11rem, 1fr) minmax(0, 2fr) minmax(12rem, 1fr); gap: 1rem; }
+.learning-layout > section { min-width: 0; padding: 0 0.75rem; border-left: 1px solid #685c48; }
+.learning-layout fieldset { margin-bottom: 0.75rem; border: 1px solid #685c48; }
+.learning-layout pre { background: #101c1b; padding: 0.6rem; overflow-wrap: anywhere; }
+.learning-layout input[type='number'] { max-width: 5rem; }
+.python-list { display: flex; flex-wrap: wrap; gap: 0.25rem; list-style: none; padding: 0; }
+.python-list button { display: grid; text-align: center; gap: 0.25rem; }
+.python-list [data-selected='true'] button { border-color: #efc375; background: #544a34; }
+.python-list span { font-size: 0.8rem; }
+.monaco-python { min-height: 15rem; height: 37dvh; }
+.lab-actions { display: flex; flex-wrap: wrap; }
+@media (max-width: 800px) {
+  .learning-layout { grid-template-columns: minmax(0, 1fr); }
+  .learning-layout > section { padding-inline: 0.35rem; }
+}
 
 * { box-sizing: border-box; }
 body { margin: 0; }

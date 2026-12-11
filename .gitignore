@@ -4,6 +4,7 @@ dist/
 .venv/
 __pycache__/
 .pytest_cache/
+services/api/*.sqlite3*
 .env
 .env.*
 !.env.example
