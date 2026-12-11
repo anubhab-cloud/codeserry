@@ -1,0 +1,11 @@
+# Verification plan (not yet executed)
+
+- Build: dependency lock, lint, strict typecheck, unit tests and production bundle.
+- World: spawn is valid, walk to all districts via bridges, no clip through walls or fall into water, reset position works, scene transitions restore location; check real bounding boxes.
+- Input: WASD/arrows, E, M, touch joystick, direct district navigation; keyboard focus, ESC, no movement while editor/dialog active; reduced motion and screen-reader alternative.
+- Visual: compare screenshots from spawn, plaza and each landmark; inspect occlusion, contrast, asset consistency and mobile portrait layout.
+- Performance: record device/browser/resolution, frame time/FPS and load time at spawn and busiest district; test low quality mode and repeated interior transitions for leaks. Targets are 30 FPS mobile/60 desktop, not measured yet.
+- Learning: array indexing lesson, actual buggy loop output, progressively bounded hints, reverse teach rubric, unseen variant and verified mastery. Reject wrong explanation and score spoofing.
+- Security: reject oversized/unauthorized inputs; runner timeouts, memory/output limits, no network/host data/credentials; verify user isolation; disable execution if checks fail. Test prompt injection and solution leakage.
+- Persistence: restart/reload, duplicate submissions, leaderboard tie ordering, server-authoritative XP and state. No fabricated leaderboard data.
+- Demo: run one end-to-end learning journey; capture screenshot/video and actual test results in BUILD_STATUS. Mark failures and untested items openly.
