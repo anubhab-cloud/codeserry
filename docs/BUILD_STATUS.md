@@ -1,6 +1,6 @@
 # Build status
 
-**2026-12-11 · Stage 0 complete and approved**
+**2026-12-11 · Stage 1 complete · Stage 2 approval pending**
 
 Reviewed all 16 tracked files at [`dd513f7` on `main`](https://github.com/anubhab-cloud/codeserry/tree/dd513f7454e2986d3d24ca65c10ff50387d458ed), including the root instructions, all of `docs/`, and the asset-audit, campus-build and quality-review skills. `git ls-tree -rl HEAD`, `git ls-files --stage` and the checkout inventory showed documentation only. There are zero supplied models, texture files, reference images, app modules, dependency manifests, tests or submodule entries. The separately referenced pitch deck was outside the checkout.
 
@@ -8,8 +8,39 @@ Reviewed all 16 tracked files at [`dd513f7` on `main`](https://github.com/anubha
 |---|---|---|
 | Repository and asset audit | Complete | All tracked files reviewed. [Asset register](ASSET_REGISTER.csv) records five external candidates and 18 missing deliverables. |
 | Campus theme and placement | Proposed | Baseline from [Campus design](CAMPUS_DESIGN.md), with proposed route and clearance checks below. |
-| App scaffold, world and gameplay | Not started | Stage 1 foundation approved. Later stages retain their gates. |
-| Backend, AI, runtime tests and deployment | Not started | [Architecture](../ARCHITECTURE.md), [roadmap](ROADMAP.md) and [test plan](TEST_PLAN.md). |
+| App scaffold and rendering foundation | Complete | [Frontend structure and run commands](../README.md#frontend-structure), [desktop capture](evidence/stage-1-desktop.png) and [mobile capture](evidence/stage-1-mobile.png). |
+| Campus blockout and gameplay | Not started | Stage 2 approval pending. Movement and collision are Stage 3. |
+| Backend, AI, runner tests and deployment | Not started | [Architecture](../ARCHITECTURE.md), [roadmap](ROADMAP.md) and [test plan](TEST_PLAN.md). |
+
+## Stage 1 implementation
+
+- Strict Vite SPA in `apps/web/`. Locked runtime versions are React and React DOM 19.3.1, Three.js 0.187.0, R3F 9.8.2, Drei 10.7.9, Zustand 5.1.0 and Lucide React 1.89.0. Tooling uses Vite 8.4.2, TypeScript 6.0.3, ESLint 10.16.0, Vitest 5.1.2 and Playwright 1.66.0. Checked npm engines and peer ranges before installation and kept strict peer checking on. TypeScript 6 fits the TypeScript ESLint range. [Package manifest](../apps/web/package.json) · [R3F version guidance](https://r3f.docs.pmnd.rs/getting-started/installation)
+- The typed campus config owns the 120 × 120 footprint, spawn, district definitions, reserves for asset bounds, arrival and interaction points, and pathway graph. Building forward is +Z before placement rotation. The player module exposes the spawn transform, and the camera and minimap read campus configuration through their own modules.
+- Demand-rendered WebGL 2 viewport with a temporary ground plane and grid, aspect-aware orthographic camera, lighting and bounded shadows. The DOM minimap and native camera selector share state with the canvas. They focus the camera on district locations without moving a character. Loading and failure states are rendered outside the scene so they remain available when the renderer fails.
+- Low, Balanced and High presets set pixel ratio, shadow resolution, antialiasing, optional fog and model texture variant preferences. System reduced motion is respected across presets. The current scene is static and uses no textures. Changing antialiasing recreates the WebGL context because it is a context option.
+- Licensed GLB/glTF pipeline with local variant selection, cloned scenes and skeletons, and loading and missing-model fallbacks. All manifest entries are pending. Exact provenance and redistribution evidence are required before adding runtime files. [Asset pipeline guide](../apps/web/ASSETS.md)
+- Evaluated React Three Rapier 2.2.0. Its published peers accept React 19, Fiber ^9.0.4 and Three.js ≥0.159.0. Stage 3 can compare its WASM startup cost and capsule behavior with simple colliders after reviewing actual bridge and landmark geometry. Rapier remains deferred. [Rapier project documentation](https://github.com/pmndrs/react-three-rapier)
+
+### Stage 1 verification
+
+| Check | Result |
+|---|---|
+| `npm ci` | Passed with the lockfile on Node 26.13.1 and npm 11.20.0. The npm audit returned zero findings during installation. |
+| `npm run dev` | Vite started and reported the local development URL. |
+| `npm run typecheck` and `npm run lint` | Passed with no diagnostics. |
+| `npm test` | 4 passed. Covered route connectivity, coordinate bounds, camera targets, asset variants and graphics defaults. |
+| `npm run build` | Passed. Vite reported the lazy 3D chunk at about 921 kB minified and 244 kB gzip, above its default 500 kB warning threshold. |
+| `npm run test:e2e` | 3 passed against the production bundle in Chrome 158 on Windows with SwiftShader. Covered desktop WebGL, keyboard camera selection and changed canvas output, resizing from 1440 × 900 to 820 × 700, 390 × 844 touch emulation, reduced motion, low-preset antialiasing and keyboard recovery from unavailable WebGL. |
+| Screenshots | [Desktop, 1440 × 900](evidence/stage-1-desktop.png) and [mobile emulation, 390 × 844](evidence/stage-1-mobile.png). Both show the rendered ground and grid. |
+| CI | [Workflow configured](../.github/workflows/web.yml). Hosted execution remains pending. |
+
+Remaining verification includes physical mobile and GPU performance, final camera clearance and actual model import. Stage 1 has no walkable route geometry, building models, avatar movement, collision or learning features. The 30 FPS mobile and 60 FPS desktop targets remain unmeasured.
+
+### Stage 2 plan · approval required
+
+1. In `world/config/`, refine riverbank and bridge deck anchors, plaza clearance and the path links to each entrance. Keep the approved footprint and scale assumptions visible in the config.
+2. In `world/terrain/`, `world/districts/` and `world/scene/`, assemble temporary terrain, plaza, river, two bridge crossings, Torii and four labelled district volumes. Use a player-scale proxy to review clearances and approach slopes.
+3. Capture views at spawn, plaza, both bridges and each approach in desktop and portrait sizes. Trace each spawn-to-entrance path against the configured route graph. Record geometry and framing issues and seek map and scale approval before Stage 3 adds movement and collision.
 
 ## Asset and component findings
 
@@ -56,5 +87,5 @@ Stages 6–8 remain as defined in the [roadmap](ROADMAP.md). District IDs and ro
 ## Stage 0 checks and approval
 
 - Reviewed repository and checkout inventories and confirmed the absence of runtime files. Validated the CSV schema, unique IDs, source fields and empty file-specific metadata, and ran `git diff --check`.
-- No application build, gameplay tests, screenshots, load-time measurements or FPS readings exist at this stage. Geometry, bridge slope, camera framing and style matching are pending blockout or asset inspection.
+- At the Stage 0 gate, the repository had no application build, runtime screenshots or measurements. Geometry, bridge slope, camera framing and style matching were left for blockout or asset inspection.
 - The team approved the Neo-Japanese Knowledge Campus, a provisional 120 × 120 unit footprint, greybox-first development, custom district landmarks with selective CC0 reuse, a shared humanoid rig for player and NPCs, and desktop and mobile compatibility. Exact model choices, final scale and camera depend on the later checks.

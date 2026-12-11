@@ -9,4 +9,7 @@ __pycache__/
 !.env.example
 .claude/settings.local.json
 coverage/
+playwright-report/
+test-results/
+.vite/
 .DS_Store

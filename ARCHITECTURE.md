@@ -1,7 +1,7 @@
 # Proposed architecture
 
 ## Stack and repository boundaries
-Prefer Vite + React + strict TypeScript for a standalone SPA unless the existing repository dictates otherwise. Three.js/R3F/Drei; optional Rapier for collision after profiling; Zustand for local world state; Monaco for desktop editor with accessible mobile fallback. Python/FastAPI, PostgreSQL, Pytest, AST analysis; LLM adapter behind pedagogy policy; isolated runner separate from API process. Lock compatible versions and commit lockfiles. No libraries installed yet.
+Stage 1 uses Vite, React, strict TypeScript, Three.js, R3F, Drei, Zustand and Lucide. See the [locked frontend stack](apps/web/package.json). Later stages may use Rapier for collision after profiling and Monaco for the desktop editor with an accessible mobile fallback. Proposed services use Python/FastAPI, PostgreSQL, Pytest, AST analysis, an LLM adapter behind the pedagogy policy and an isolated runner separate from the API process.
 
 ```text
 apps/web/src/

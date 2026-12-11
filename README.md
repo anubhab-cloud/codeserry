@@ -4,7 +4,59 @@
 
 An AI-powered 3D educational universe by ExecuteOrExit (Team 0014), CMRIT CodeRush 2.0. Students learn, practice, teach AI and compete in a living Neo-Japanese campus. The distinctive feature is reverse teaching with independent mastery verification, not just XP or passing tests.
 
-**Status:** planning only; no application or assets implemented. All design dimensions and targets are provisional until the real models are audited.
+**Status:** Stage 1 foundation complete. The browser preview renders the provisional campus footprint with a temporary grid, camera controls and graphics presets. Stage 2 awaits approval. See [build status](docs/BUILD_STATUS.md) for verification and the blockout plan.
+
+## Run the campus preview
+
+Use Node.js 24 or 26 with npm.
+
+```sh
+cd apps/web
+npm ci
+npm run dev
+```
+
+Open the URL printed by Vite. The browser requires WebGL 2. To change the default graphics preset, create `.env.local` from [the example](apps/web/.env.example) and set `VITE_DEFAULT_GRAPHICS` to `low`, `balanced` or `high`. Vite exposes `VITE_` values to the browser. Keep credentials outside those variables.
+
+Run the same checks as the [web workflow](.github/workflows/web.yml) from `apps/web/`.
+
+```sh
+npm run lint
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+`npm run build` includes strict TypeScript checking. `npm run preview` serves the production bundle for manual checks. The browser suite starts and stops its own preview. To use an installed Chrome browser, set `PLAYWRIGHT_CHANNEL=chrome` in your shell before running it.
+
+[Desktop screenshot](docs/evidence/stage-1-desktop.png) · [Mobile screenshot](docs/evidence/stage-1-mobile.png)
+
+## Frontend structure
+
+```text
+apps/web/
+  src/
+    app/                 App shell, styles and render boundary
+    config/              Public environment defaults
+    state/               Zustand camera target and quality state
+    ui/hud/              Graphics control
+    ui/minimap/          Campus overview and camera target selector
+    world/
+      scene/             WebGL viewport and renderer lifecycle
+      config/            Typed campus, connections and graphics settings
+      terrain/           Foundation plane and grid
+      districts/         Building, entrance and district definitions
+      assets/            Asset types, manifest, variants and model loader
+      player/            Initial spawn transform
+      camera/            Orthographic camera framing
+      interactions/      Config-driven camera targets
+      effects/           Lighting, shadow and fog configuration
+  public/assets/         Buildings, characters, vegetation, environment, textures and animations
+  tests/                 Vitest unit tests and Playwright browser smoke tests
+```
+
+See the [asset pipeline guide](apps/web/ASSETS.md) for file approval, credits and model conventions. The exact installed versions are in [package.json](apps/web/package.json) and [the lockfile](apps/web/package-lock.json).
 
 ## Start here
 
@@ -20,13 +72,11 @@ An AI-powered 3D educational universe by ExecuteOrExit (Team 0014), CMRIT CodeRu
 | [ROADMAP.md](docs/ROADMAP.md) | Incremental delivery gates and team ownership |
 | [TEST_PLAN.md](docs/TEST_PLAN.md) | Verification checklist |
 | [BUILD_STATUS.md](docs/BUILD_STATUS.md) | Actual progress and open decisions |
-| [ASSET_REGISTER.csv](docs/ASSET_REGISTER.csv) | Asset evidence template |
+| [ASSET_REGISTER.csv](docs/ASSET_REGISTER.csv) | Asset candidates, evidence and gaps |
 
-## Planned stack
-React, TypeScript, Three.js, React Three Fiber, Drei, optional Rapier, Zustand, Monaco, FastAPI, PostgreSQL, isolated Python execution, AST analysis and a controlled LLM harness. Verify dependency compatibility before selecting versions.
+## Architecture
 
-## First instruction to Claude
-Open the repository. Read CLAUDE.md and linked specifications. Perform Stage 0 asset and repository audit only. Report available models, gaps, license evidence, camera scale and proposed campus placement. Do not start the full implementation until the team approves the blockout plan.
+The foundation uses React, Vite, strict TypeScript, Three.js, React Three Fiber, Drei, Zustand and Lucide. The [architecture document](ARCHITECTURE.md) covers later campus, education and service work. The [roadmap](docs/ROADMAP.md) defines each stage gate.
 
 ## Project principles
 Asset-first design; coherent world; accessible direct navigation; mobile compatibility; no untrusted code on the API host; no secrets in git; no invented test results or assets. Source pitch: CODYSSEY CodeRush 2.0, slides 1–8 (provided to the team separately).
