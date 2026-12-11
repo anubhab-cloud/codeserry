@@ -53,7 +53,7 @@ def award(db, learner, event):
     db.execute("INSERT OR IGNORE INTO reward_events VALUES (?, ?, ?, ?)", (learner, event, POLICY, REWARDS[event]))
 
 
-def install(app, database, learner_id, read_body, limit_requests, progress_for):
+def install(app, database, learner_id, read_body, progress_for):
     def connect():
         db = database()
         db.execute("PRAGMA foreign_keys=ON")
@@ -74,7 +74,6 @@ def install(app, database, learner_id, read_body, limit_requests, progress_for):
 
     @app.post(PREFIX + "/teach")
     def start_teach(request: Request):
-        limit_requests()
         learner = learner_id(request)
         with closing(connect()) as db, db:
             db.execute("INSERT OR IGNORE INTO dojo_sessions (id,learner,version) VALUES (?,?,?)",
@@ -143,7 +142,6 @@ def install(app, database, learner_id, read_body, limit_requests, progress_for):
 
     @app.post(PREFIX + "/assessment")
     def open_assessment(request: Request):
-        limit_requests()
         learner = learner_id(request)
         if not progress_for(learner)["lessonComplete"]:
             raise HTTPException(409, "Pass the Temple checks and Workshop practice first.")
@@ -237,7 +235,6 @@ def install(app, database, learner_id, read_body, limit_requests, progress_for):
 
     @app.post(PREFIX + "/arena/{challenge}/register")
     def register(challenge: str, request: Request):
-        limit_requests()
         learner = learner_id(request)
         if challenge not in CHALLENGES:
             raise HTTPException(404, "Challenge not found.")
@@ -279,7 +276,6 @@ def install(app, database, learner_id, read_body, limit_requests, progress_for):
 
     @app.get(PREFIX + "/arena/{challenge}/leaderboard")
     def leaderboard(challenge: str):
-        limit_requests()
         if challenge not in CHALLENGES:
             raise HTTPException(404, "Challenge not found.")
         with closing(connect()) as db:

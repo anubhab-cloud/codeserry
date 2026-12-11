@@ -1,13 +1,17 @@
 from collections import deque
-from contextlib import closing
+from contextlib import asynccontextmanager, closing
+import json
+import logging
 from pathlib import Path
 import os
+import re
 import sqlite3
 from threading import Lock
 from time import monotonic
 from uuid import UUID, uuid4
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -17,8 +21,18 @@ from .curriculum import ANSWERS, COACHING, EXERCISE, TOPIC
 from .evaluator import LessonError, evaluate, off_by_one_pattern, parse
 from .advancement import install as install_advancement
 
-app = FastAPI(title="CODYSSEY Learning", docs_url=None, redoc_url=None, openapi_url=None)
+@asynccontextmanager
+async def lifespan(_app):
+    if os.getenv("CODYSSEY_API_MODE", "local-demo") != "local-demo":
+        raise RuntimeError("Only the local-demo API mode is supported.")
+    yield
+
+
+app = FastAPI(title="CODYSSEY Learning", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
+logger = logging.getLogger("uvicorn.error")
+LOCAL_PEERS = {"127.0.0.1", "::1"}
+LOCAL_ORIGIN = re.compile(r"https?://(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?", re.IGNORECASE)
 HIDDEN = ((), (37,), (-8, 0, -8, 12, 37), (2, -1))
 rate_lock = Lock()
 requests = deque()
@@ -67,8 +81,44 @@ def limit_requests():
         requests.append(now)
 
 
+@app.middleware("http")
+async def local_boundary(request, call_next):
+    started = monotonic()
+    origin = request.headers.get("origin")
+    if request.client is None or request.client.host not in LOCAL_PEERS or (
+        origin is not None and not LOCAL_ORIGIN.fullmatch(origin)
+    ):
+        return JSONResponse({"detail": "The learning API is restricted to the local demo."}, status_code=403)
+    try:
+        if request.url.path != "/api/learning/health":
+            limit_requests()
+        response = await call_next(request)
+    except HTTPException as error:
+        response = JSONResponse({"detail": error.detail}, status_code=error.status_code, headers=error.headers)
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    route = request.scope.get("route")
+    logger.info("%s", json.dumps({
+        "event": "learning_request", "method": request.method, "route": getattr(route, "path", "unmatched"),
+        "status": response.status_code, "duration_ms": round((monotonic() - started) * 1000, 1),
+    }))
+    return response
+
+
+@app.exception_handler(sqlite3.Error)
+async def database_unavailable(_request, _error):
+    logger.warning('{"event":"learning_database_unavailable"}')
+    return JSONResponse({"detail": "Progress storage is temporarily unavailable."}, status_code=503)
+
+
+@app.get("/api/learning/health")
+def health():
+    with closing(database()) as db:
+        db.execute("SELECT 1").fetchone()
+    return {"status": "ok", "mode": "local-demo"}
+
+
 async def read_body(request, model):
-    limit_requests()
     data = bytearray()
     async for chunk in request.stream():
         if len(data) + len(chunk) > 12_288:
@@ -140,6 +190,9 @@ def run_attempt(learner, body):
     except LessonError as error:
         result = {"status": error.category, "stdout": "", "stderr": error.message, "line": error.line, "durationMs": None}
         evidence = {"syntax_error": "syntax", "unsupported": "unsupported"}.get(error.category, "general")
+    logger.info("%s", json.dumps({
+        "event": "workshop_evaluation", "status": result["status"], "duration_ms": result["durationMs"],
+    }))
     attempt = uuid4().hex
     with closing(database()) as db, db:
         db.execute("INSERT INTO attempts (id, learner, version, status, evidence, passed) VALUES (?, ?, ?, ?, ?, ?)",
@@ -157,7 +210,6 @@ async def run(request: Request):
 
 @app.post("/api/learning/attempt/{attempt}/hint")
 def hint(attempt: UUID, request: Request):
-    limit_requests()
     learner = learner_id(request)
     with closing(database()) as db, db:
         db.execute("BEGIN IMMEDIATE")
@@ -172,4 +224,4 @@ def hint(attempt: UUID, request: Request):
     return {"tier": used + 1, "message": options[used], "exhausted": False}
 
 
-install_advancement(app, database, learner_id, read_body, limit_requests, progress_for)
+install_advancement(app, database, learner_id, read_body, progress_for)

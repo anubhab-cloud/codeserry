@@ -1,7 +1,10 @@
 import json
+import logging
 import os
 from urllib.error import URLError
 from urllib.request import Request, urlopen
+
+logger = logging.getLogger("uvicorn.error")
 
 
 def choose_explanation(question, correct, options):
@@ -26,5 +29,7 @@ def choose_explanation(question, correct, options):
                 if content.get("type") == "output_text" and value in {str(i) for i in range(len(options))}:
                     return options[int(value)], "AI-selected"
     except (URLError, OSError, ValueError, TypeError, AttributeError):
-        pass
+        logger.warning('{"event":"coach_fallback","reason":"provider_unavailable"}')
+        return options[0], "rule-based"
+    logger.warning('{"event":"coach_fallback","reason":"unrecognized_card"}')
     return options[0], "rule-based"

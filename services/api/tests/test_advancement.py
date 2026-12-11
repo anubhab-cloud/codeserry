@@ -17,7 +17,7 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setenv("CODYSSEY_LEARNING_DB", str(tmp_path / "stage7.sqlite3"))
     monkeypatch.delenv("CODYSSEY_COACH_MODEL", raising=False)
     main.requests.clear()
-    with TestClient(main.app, headers={"X-Codyssey-Learner": str(uuid4())}) as instance:
+    with TestClient(main.app, client=("127.0.0.1", 50000), headers={"X-Codyssey-Learner": str(uuid4())}) as instance:
         yield instance
 
 
