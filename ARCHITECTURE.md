@@ -27,6 +27,8 @@ packages/contracts/    shared API schemas or generated types
 World coordinates use X/Z ground, Y up, north = negative Z. Define District {id, position, rotation, bounds, entrance, interactionRadius, assetId, route, accent}. Asset {id, source, localPath, license, scale, orientation, clips, status}. Player input adapter handles keyboard/touch; controller owns movement; camera reads player transform. Use delta time, clamp frame spikes, reset keys on blur. Keep per-frame transforms outside React state; update HUD only when necessary. Load interiors on demand and restore position on return. Use simplified colliders, instancing, texture budgets and disposal.
 
 ## Data and API (proposed)
+
+The interaction prototype loads one world scene at a time. The campus controller selects nearby actions from district configuration, remembers the exterior location, and swaps to the lazy-loaded district room after the module is available. HTML activity dialogs pause locomotion and restore viewport focus on close. The versioned local exploration record is separate from academic data.
 User, Topic, ExerciseVersion, Attempt, HintEvent, ExplanationAssessment, MasteryRecord, CompetitionSubmission, Asset-independent WorldProgress. Server owns identity, scoring, hint level and mastery. Proposed routes: GET /topics, POST /attempts, POST /attempts/{id}/run, POST /attempts/{id}/hint, POST /teach/assess, POST /mastery/verify, GET /progress, GET /leaderboard. Validate schemas, auth ownership, rate limits and idempotency. No real endpoints yet.
 
 ## AI and code execution

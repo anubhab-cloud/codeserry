@@ -1,15 +1,27 @@
 # Build status
 
-**2026-12-11 · Stage 1 complete · Stage 2 approval pending**
+**2026-12-11 · Stage 5 interactive campus prototype**
 
-Reviewed all 16 tracked files at [`dd513f7` on `main`](https://github.com/anubhab-cloud/codeserry/tree/dd513f7454e2986d3d24ca65c10ff50387d458ed), including the root instructions, all of `docs/`, and the asset-audit, campus-build and quality-review skills. `git ls-tree -rl HEAD`, `git ls-files --stage` and the checkout inventory showed documentation only. There are zero supplied models, texture files, reference images, app modules, dependency manifests, tests or submodule entries. The separately referenced pitch deck was outside the checkout.
+## Interactive campus
+
+- The original articulated avatar walks toward the south gate on first load. Manual input takes over immediately. Reduced motion starts the player in place.
+- District entry uses proximity, E or a touch button, and a lazy room import. Failed imports leave the avatar on campus. Entering stores the exterior location for the return. Rooms share modular timber and lantern geometry, with district-specific stations.
+- Hikari, Sensei, Kaito, Sora and Ren reuse the original avatar geometry. Their HTML dialogue and activity shells are scripted. The seven-step Journey of Knowledge persists locally. The minimap shows the player, current interior and objective cues.
+- The character and room kit are project-authored. No external geometry, textures, audio or named animation clips were imported. Final exterior and interior art, NPC animation states, optional audio, recording, and physical-device and memory profiling remain pending. The route controller and interiors use simplified collision boundaries.
+
+Type checking, lint, production build, 10 unit tests and 9 Chromium browser scenarios passed. Browser checks covered the full exploration quest and reload, entry and return for all four districts, room-load failure, keyboard and touch navigation, and touch-emulated activity dismissal after typing. One development localhost run reached the avatar view in 3.81 s in Chrome with software WebGL. The shared 3D chunk is about 243 kB gzip and retains Vite's chunk-size warning.
+
+[Avatar entry](evidence/stage-5-avatar-entry.png) · [Temple](evidence/stage-5-learn.png) · [Workshop](evidence/stage-5-practice.png) · [Dojo](evidence/stage-5-teach.png) · [Arena](evidence/stage-5-compete.png) · [Mobile room](evidence/stage-5-mobile-interior.png) · [Mobile activity](evidence/stage-5-mobile-activity.png)
+
+The Stage 0 baseline at [`dd513f7` on `main`](https://github.com/anubhab-cloud/codeserry/tree/dd513f7454e2986d3d24ca65c10ff50387d458ed) contained 16 tracked documentation files. The Stage 2 work started from a clean Stage 1 checkout at `708fbec`. The campus uses original procedural greyboxes. The separately referenced pitch deck remains outside the checkout.
 
 | Item | Status | Evidence |
 |---|---|---|
 | Repository and asset audit | Complete | All tracked files reviewed. [Asset register](ASSET_REGISTER.csv) records five external candidates and 18 missing deliverables. |
-| Campus theme and placement | Proposed | Baseline from [Campus design](CAMPUS_DESIGN.md), with proposed route and clearance checks below. |
+| Campus theme and placement | Greybox ready for review | [Campus design and placement changes](CAMPUS_DESIGN.md#stage-2-placement-for-review). |
 | App scaffold and rendering foundation | Complete | [Frontend structure and run commands](../README.md#frontend-structure), [desktop capture](evidence/stage-1-desktop.png) and [mobile capture](evidence/stage-1-mobile.png). |
-| Campus blockout and gameplay | Not started | Stage 2 approval pending. Movement and collision are Stage 3. |
+| Campus blockout | Complete | [Stage 2 captures and verification](#stage-2-verification). |
+| Gameplay | Prototype ready for review | Walking mode, keyboard and touch controls, collision surfaces, entry proximity and direct district navigation. |
 | Backend, AI, runner tests and deployment | Not started | [Architecture](../ARCHITECTURE.md), [roadmap](ROADMAP.md) and [test plan](TEST_PLAN.md). |
 
 ## Stage 1 implementation
@@ -36,11 +48,40 @@ Reviewed all 16 tracked files at [`dd513f7` on `main`](https://github.com/anubha
 
 Remaining verification includes physical mobile and GPU performance, final camera clearance and actual model import. Stage 1 has no walkable route geometry, building models, avatar movement, collision or learning features. The 30 FPS mobile and 60 FPS desktop targets remain unmeasured.
 
-### Stage 2 plan · approval required
+## Stage 2 implementation
 
-1. In `world/config/`, refine riverbank and bridge deck anchors, plaza clearance and the path links to each entrance. Keep the approved footprint and scale assumptions visible in the config.
-2. In `world/terrain/`, `world/districts/` and `world/scene/`, assemble temporary terrain, plaza, river, two bridge crossings, Torii and four labelled district volumes. Use a player-scale proxy to review clearances and approach slopes.
-3. Capture views at spawn, plaza, both bridges and each approach in desktop and portrait sizes. Trace each spawn-to-entrance path against the configured route graph. Record geometry and framing issues and seek map and scale approval before Stage 3 adds movement and collision.
+- The southern entrance has a recognizable vermilion Torii, courtyard, spawn and guide proxies, lanterns, vegetation markers and directional signposts. The initial camera includes the gate, Core and temple in desktop and portrait framing.
+- The 10-unit circular Knowledge Plaza leads to all four districts. It has a raised pedestal, floating crystal prototype, garden spurs, benches and signs. The crystal has a dedicated scene mount for later progression and asset replacement.
+- The temple has three tiered roofs, a raised platform, a graded entrance court, gold emblem and configured interaction and transition anchors. The workshop is broad and low with a teal terminal, the dojo has a deep porch and Zen garden, and the arena is an open octagon with an approach gap and scoreboard marker.
+- The terrain follows a deterministic height profile. The northern river crosses the campus in a shallow channel, with two 4.4-unit bridges and separately defined deck grades. Mounds, gardens, skyline and reserves frame the paths. The map and inspection selector use the same route geometry and district data as the 3D scene.
+- The existing WebGL recovery, graphics presets, reduced motion and local glTF pipeline were preserved. Districts and the Core use original greyboxes while manifest entries are pending. No external models, textures or dependencies were added.
+
+### Stage 2 verification
+
+- Before edits, Stage 1 passed `npm run typecheck`, `npm run lint`, `npm run build` and all four unit tests.
+- After edits, strict type checking, lint and the production build passed. The unit suite has eight passing tests, including ribbon edge samples, bridge alignment and height, under-8% entrance grades, and spawn framing.
+- Four Playwright scenarios passed in Chrome 158 on Windows with SwiftShader. They covered WebGL rendering, keyboard camera changes, responsive sizing, touch emulation, reduced motion, graphics settings, all seven plaza/bridge/district inspection views and WebGL recovery.
+- Captures include [overview](evidence/stage-2-overview.png), [spawn](evidence/stage-2-spawn.png), [plaza](evidence/stage-2-plaza.png), [west bridge](evidence/stage-2-west-bridge.png), [east bridge](evidence/stage-2-east-bridge.png), [temple](evidence/stage-2-learn.png), [workshop](evidence/stage-2-practice.png), [dojo](evidence/stage-2-teach.png), [arena](evidence/stage-2-compete.png), [mobile spawn](evidence/stage-2-mobile.png) and [mobile overview](evidence/stage-2-mobile-map.png).
+- The lazy 3D bundle is 1,015 kB minified and 272 kB gzip and retains Vite's chunk-size warning. One localhost development run reached the renderer-ready signal in 2.76 s at 1440 × 900 and 1.94 s at 390 × 844 in Chrome 158 with software WebGL. These are startup samples on the same machine. The scene renders on demand. Physical device FPS, actual traversal, camera collision and model-fit measurements remain pending.
+
+### Stage 3 gameplay prototype
+
+The existing map and scale were used as the baseline after the team asked to resolve the Stage 5 prerequisites. Walking mode uses a player proxy, keyboard and pointer joystick input, an orthographic follow camera, reset and a direct district selector with validated arrival points. The collision sampler uses the terrain profile, decks and district envelopes. It blocks the river, world edge, walls, Core and selected site props. The southeast plaza signpost moved clear of the garden route. Inspection mode remains available.
+
+Unit checks sample every route centerline outside the Core footprint and test representative blocked surfaces. Browser checks exercise keyboard and touch-emulated movement, all four direct district arrivals, reset and the existing inspection views. Physical-device performance, full end-to-end walks for each route and camera occlusion around final geometry remain pending. Entrance prompts identify the nearby building. Interior transitions belong to Stage 5.
+
+Type checking, lint and the production build passed. Vitest passed 10 checks, and Playwright passed 6 scenarios in Chrome with software WebGL. [Desktop walking](evidence/stage-3-walk.png) · [Touch emulation](evidence/stage-3-touch.png)
+
+The next review gate is Stage 4 visual development and verification of the shared character rig, clips and runtime assets.
+
+### Stage 5 prerequisite review at intake
+
+At intake, the workspace contained the uncommitted Stage 2 greybox over Stage 1 commit `708fbec`. The advertised GitHub refs contained only `main` at `dd513f7`. No Stage 3 or Stage 4 baseline was found in the checkout or on those refs.
+
+- Gameplay at intake supported camera inspection and configured entrance coordinates. The Stage 3 section above tracks the subsequent gameplay work.
+- Art is pending. The architecture and character proxies are procedural. The runtime asset folders contain only directory markers, and the manifest has no ready models or verified animation clips. The asset register continues to record source candidates.
+- The current greybox passed lint, strict type checking and the production build, with 8 unit tests and 4 Playwright tests passing. The browser suite covers inspection views and touch emulation. Walking, collisions, character animations and physical-device performance still need verification.
+- Stage 5 still requires a verified gameplay and visual baseline. Stage 4 is the next roadmap step.
 
 ## Asset and component findings
 

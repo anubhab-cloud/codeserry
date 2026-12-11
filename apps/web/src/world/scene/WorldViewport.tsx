@@ -1,10 +1,17 @@
 import { Canvas, useThree } from '@react-three/fiber'
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { CampusCamera } from '../camera/CampusCamera'
 import type { GraphicsSettings } from '../config/graphics'
 import { Environment } from '../effects/Environment'
 import type { CameraTarget } from '../interactions/cameraTargets'
-import { FoundationGround } from '../terrain/FoundationGround'
+import { CampusGreybox } from './CampusGreybox'
+import type { Point3 } from '../config/types'
+import { validWalkStart, WalkingPlayer } from '../player/WalkingPlayer'
+import { roomHeight, type SceneId } from '../interactions/districtScenes'
+import { Avatar } from '../player/Avatar'
+import { campus } from '../config/campus'
+
+const DistrictRoom = lazy(() => import('./DistrictRoom'))
 
 interface LifecycleProps {
   onReady: () => void
@@ -37,21 +44,33 @@ function RendererLifecycle({ onReady, onContextLost }: LifecycleProps) {
 interface WorldViewportProps extends LifecycleProps {
   target: CameraTarget
   settings: GraphicsSettings
+  walk: { start: Point3; attempt: number; arrival: boolean } | null
+  scene: SceneId
+  paused: boolean
+  reducedMotion: boolean
+  onPosition: (position: Point3) => void
 }
 
-export default function WorldViewport({ target, settings, onReady, onContextLost }: WorldViewportProps) {
+export default function WorldViewport({ target, settings, onReady, onContextLost, walk, scene, paused, reducedMotion, onPosition }: WorldViewportProps) {
   return (
     <Canvas
       aria-hidden="true"
       dpr={[...settings.dpr]}
       shadows={settings.shadowResolution > 0}
       gl={{ antialias: settings.antialias }}
-      frameloop="demand"
+      frameloop={walk ? 'always' : 'demand'}
       fallback={<p role="alert" className="viewport-message">This browser cannot display the 3D view.</p>}
     >
-      <CampusCamera target={target} />
+      {walk
+        ? <WalkingPlayer key={walk.attempt} start={scene === 'campus' ? validWalkStart(walk.start) : walk.start}
+          heightAt={scene === 'campus' ? undefined : roomHeight} arrival={walk.arrival} paused={paused}
+          reducedMotion={reducedMotion} onPosition={onPosition} />
+        : <CampusCamera target={target} />}
       <Environment settings={settings} />
-      <FoundationGround />
+      {scene === 'campus' ? <>
+        <CampusGreybox textureQuality={settings.textureQuality} />
+        <Avatar at={campus.spawn.guide} yaw={-0.55} color="#ca985e" />
+      </> : <Suspense><DistrictRoom id={scene} /></Suspense>}
       <RendererLifecycle onReady={onReady} onContextLost={onContextLost} />
     </Canvas>
   )

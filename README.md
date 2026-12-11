@@ -4,7 +4,7 @@
 
 An AI-powered 3D educational universe by ExecuteOrExit (Team 0014), CMRIT CodeRush 2.0. Students learn, practice, teach AI and compete in a living Neo-Japanese campus. The distinctive feature is reverse teaching with independent mastery verification, not just XP or passing tests.
 
-**Status:** Stage 1 foundation complete. The browser preview renders the provisional campus footprint with a temporary grid, camera controls and graphics presets. Stage 2 awaits approval. See [build status](docs/BUILD_STATUS.md) for verification and the blockout plan.
+**Status:** Interactive campus prototype. The avatar starts at the south gate and walks toward the Torii. Use WASD, the arrow keys, or the touch joystick, then E or the contextual button to interact. The district selector offers direct access to each entrance. See [build status](docs/BUILD_STATUS.md) for verification and remaining work.
 
 ## Run the campus preview
 
@@ -30,7 +30,7 @@ npm run test:e2e
 
 `npm run build` includes strict TypeScript checking. `npm run preview` serves the production bundle for manual checks. The browser suite starts and stops its own preview. To use an installed Chrome browser, set `PLAYWRIGHT_CHANNEL=chrome` in your shell before running it.
 
-[Desktop screenshot](docs/evidence/stage-1-desktop.png) · [Mobile screenshot](docs/evidence/stage-1-mobile.png)
+[Campus overview](docs/evidence/stage-2-overview.png) · [South entrance](docs/evidence/stage-2-spawn.png) · [Mobile screenshot](docs/evidence/stage-2-mobile.png)
 
 ## Frontend structure
 
@@ -45,8 +45,9 @@ apps/web/
     world/
       scene/             WebGL viewport and renderer lifecycle
       config/            Typed campus, connections and graphics settings
-      terrain/           Foundation plane and grid
+      terrain/           Terrain, river, routes and surface profiles
       districts/         Building, entrance and district definitions
+      greybox/           Torii, plaza, roofs and wayfinding forms
       assets/            Asset types, manifest, variants and model loader
       player/            Initial spawn transform
       camera/            Orthographic camera framing

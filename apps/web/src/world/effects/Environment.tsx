@@ -23,7 +23,8 @@ export function Environment({ settings }: { settings: GraphicsSettings }) {
         shadow-camera-top={shadowRadius}
         shadow-camera-bottom={-shadowRadius}
         shadow-camera-far={240}
-        shadow-normalBias={0.035}
+        shadow-bias={-0.00012}
+        shadow-normalBias={0.12}
       />
     </>
   )

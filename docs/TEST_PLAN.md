@@ -1,4 +1,6 @@
-# Verification plan (not yet executed)
+# Verification plan
+
+The interaction prototype has browser checks for four district entries and returns, scripted stations, quest completion and reload persistence, a failed district import, and touch-emulated activity typing. Physical-device input, repeated-entry memory profiling and final art performance remain separate checks.
 
 - Build: dependency lock, lint, strict typecheck, unit tests and production bundle.
 - World: spawn is valid, walk to all districts via bridges, no clip through walls or fall into water, reset position works, scene transitions restore location; check real bounding boxes.
