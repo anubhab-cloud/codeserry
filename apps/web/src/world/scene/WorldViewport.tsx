@@ -1,5 +1,5 @@
 import { Canvas, useThree } from '@react-three/fiber'
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { CampusCamera } from '../camera/CampusCamera'
 import type { GraphicsSettings } from '../config/graphics'
 import { Environment } from '../effects/Environment'
@@ -54,12 +54,14 @@ interface WorldViewportProps extends LifecycleProps {
 }
 
 export default function WorldViewport({ target, settings, onReady, onContextLost, walk, scene, paused, reducedMotion, onPosition, view }: WorldViewportProps) {
+  // WebGL context attributes are set at creation. Other quality settings apply in place.
+  const [antialias] = useState(settings.antialias)
   return (
     <Canvas
       aria-hidden="true"
       dpr={[...settings.dpr]}
       shadows={settings.shadowResolution > 0}
-      gl={{ antialias: settings.antialias }}
+      gl={{ antialias }}
       frameloop={walk && !paused ? 'always' : 'demand'}
       fallback={<p role="alert" className="viewport-message">This browser cannot display the 3D view.</p>}
     >

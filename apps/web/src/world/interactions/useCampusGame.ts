@@ -45,7 +45,10 @@ export function useCampusGame(focus: RefObject<HTMLDivElement | null>) {
 
   const onPosition = useCallback((point: Point3, targeted = true) => {
     position.current = point
-    useCampusStore.setState({ mapPlayer: { position: point, scene } })
+    const previous = useCampusStore.getState().mapPlayer
+    if (previous?.scene !== scene || previous.position.some((value, axis) => Math.abs(value - point[axis]!) > 0.01)) {
+      useCampusStore.setState({ mapPlayer: { position: point, scene } })
+    }
     const next = targeted ? nearbyAction(scene, point) : undefined
     setAction((current) => current?.label === next?.label ? current : next)
     if (scene === 'campus' && Math.hypot(point[0], point[2]) <= campus.plaza.radius) record('plaza')

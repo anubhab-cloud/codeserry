@@ -1,4 +1,4 @@
-name: Web checks
+name: CODYSSEY checks
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: apps/web
@@ -25,8 +25,38 @@ jobs:
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - run: npm ci
+      - run: npm audit --audit-level=high
       - run: npm run lint
+      - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: services/api/requirements.txt
+      - working-directory: services/api
+        run: |
+          python -m pip install --require-hashes -r requirements.txt
+          python -m pip check
+          python -m pytest -q
+          pipx run --spec pip-audit==2.10.1 pip-audit --require-hashes -r requirements.txt
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - name: Browser suite with the real local API
+        env:
+          CODYSSEY_TEST_LEARNING: '1'
+          CODYSSEY_API_MODE: local-demo
+        run: |
+          run_dir="$(mktemp -d "$RUNNER_TEMP/codyssey.XXXXXX")"
+          (
+            cd ../../services/api
+            export CODYSSEY_LEARNING_DB="$run_dir/learning.sqlite3"
+            exec python -m uvicorn learning.main:app --host 127.0.0.1 --port 8006 --no-proxy-headers --no-access-log
+          ) > "$run_dir/api.log" 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          if ! curl --fail --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:8006/api/learning/health ||
+             ! npm run test:e2e; then
+            cat "$run_dir/api.log"
+            exit 1
+          fi

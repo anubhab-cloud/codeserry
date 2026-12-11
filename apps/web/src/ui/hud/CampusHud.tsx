@@ -17,7 +17,8 @@ export function CampusHud() {
       </div>
       <label className="field graphics-field">
         <span>Graphics</span>
-        <select value={graphics} onChange={(event) => setGraphics(getGraphicsPreset(event.currentTarget.value))}>
+        <select value={graphics} title="Antialiasing updates when you reload the campus"
+          onChange={(event) => setGraphics(getGraphicsPreset(event.currentTarget.value))}>
           <option value="low">Low</option>
           <option value="balanced">Balanced</option>
           <option value="high">High</option>

@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { RenderBoundary } from '../../app/RenderBoundary'
 import { advancement, refreshAcademicWorld } from './advancementClient'
 import type { Problem } from './advancementClient'
+import { readSessionDraft, saveSessionDraft } from './sessionDraft'
 
 const Monaco = lazy(() => import('./MonacoPython'))
 interface Entry { id: string; challenge: string; deadline: number; score: number | null; submitted: number | null; total: number }
@@ -19,6 +20,7 @@ export default function ArenaActivity() {
   const [output, setOutput] = useState<Output>()
   const [plain, setPlain] = useState(() => matchMedia('(pointer: coarse), (max-width: 650px)').matches)
   const [seconds, setSeconds] = useState(0)
+  const [retry, setRetry] = useState(0)
   const [clockOffset, setClockOffset] = useState(0)
   const lock = useRef(false)
   const task = arena?.challenges.find(({ variant }) => variant === choice)
@@ -29,8 +31,11 @@ export default function ArenaActivity() {
     void advancement<Arena>('arena').then((data) => {
       setClockOffset(data.now - Date.now() / 1000)
       setArena(data)
+      setDrafts(Object.fromEntries(data.entries.map((row) => [
+        row.challenge, readSessionDraft(`arena.${row.id}`, data.challenges.find((task) => task.variant === row.challenge)?.starter),
+      ])))
     }).catch(() => setError('The Arena service is unavailable.'))
-  }, [])
+  }, [retry])
   useEffect(() => {
     if (!entry || entry.submitted !== null) return
     const timer = setInterval(() => setSeconds(Math.max(0, Math.ceil(entry.deadline - (Date.now() / 1000 + clockOffset)))), 250)
@@ -41,9 +46,12 @@ export default function ArenaActivity() {
     void advancement<Rank[]>(`arena/${choice}/leaderboard`).then((rows) => { if (active) setLeaders(rows) })
       .catch(() => { if (active) setError('The scoreboard is unavailable.') })
     return () => { active = false }
-  }, [choice])
+  }, [choice, retry])
 
-  function edit(code: string) { setDrafts((current) => ({ ...current, [choice]: code })) }
+  function edit(code: string) {
+    setDrafts((current) => ({ ...current, [choice]: code }))
+    if (entry) saveSessionDraft(`arena.${entry.id}`, code)
+  }
   function replace(row: Entry) {
     setSeconds(Math.max(0, Math.ceil(row.deadline - (Date.now() / 1000 + clockOffset))))
     setArena((value) => value && ({ ...value, entries: [...value.entries.filter(({ id }) => id !== row.id), row] }))
@@ -64,7 +72,9 @@ export default function ArenaActivity() {
     finally { lock.current = false; setBusy(false) }
   }
 
-  if (!task) return error ? <p role="alert">{error}</p> : <p role="status">Loading Arena challenges…</p>
+  if (!task) return error
+    ? <><p role="alert">{error}</p><button type="button" onClick={() => { setError(''); setRetry((n) => n + 1) }}>Retry Arena</button></>
+    : <p role="status">Loading Arena challenges…</p>
 
   const textarea = <label>Arena Python source<textarea rows={7} value={source} maxLength={4096} onChange={(e) => edit(e.target.value)} /></label>
   return <div className="learning-layout">

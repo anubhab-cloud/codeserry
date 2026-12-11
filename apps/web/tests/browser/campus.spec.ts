@@ -28,6 +28,10 @@ test('renders the desktop preview and responds to resize and camera selection', 
   await expect(page.getByLabel('Camera target')).toHaveValue('spawn')
   const wide = await checkViewport(page)
   await page.screenshot({ path: testInfo.outputPath('stage-2-spawn.png') })
+  await page.getByLabel('Graphics').selectOption('high')
+  await checkViewport(page)
+  await expect(page.locator('[data-perspective="map"]')).toBeVisible()
+  await page.getByLabel('Graphics').selectOption('balanced')
 
   const canvas = page.locator('canvas')
   const overview = await canvas.screenshot()
@@ -64,6 +68,10 @@ test('renders at mobile portrait size and applies the low graphics preset', asyn
     await page.getByLabel('Camera target').selectOption('overview')
     await page.screenshot({ path: testInfo.outputPath('stage-2-mobile-map.png'), scale: 'css' })
     await page.getByLabel('Graphics').selectOption('low')
+    await checkViewport(page)
+    await expect(page.locator('[data-perspective="map"]')).toBeVisible()
+    await page.reload()
+    await expect(page.getByLabel('Graphics')).toHaveValue('low')
     await checkViewport(page)
     expect(await page.locator('canvas').evaluate((canvas: HTMLCanvasElement) => (
       canvas.getContext('webgl2')?.getContextAttributes()?.antialias
@@ -111,6 +119,29 @@ test('shows an accessible recovery control when WebGL is unavailable', async ({ 
   await page.keyboard.press('Enter')
   await checkViewport(page)
   await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
+test('opens an academic activity without WebGL and returns keyboard focus', async ({ page }, info) => {
+  test.skip(process.env.CODYSSEY_TEST_LEARNING !== '1', 'Requires the local learning API.')
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = new Proxy(getContext, {
+      apply(target, canvas, args) {
+        return String(args[0]).startsWith('webgl') ? null : Reflect.apply(target, canvas, args)
+      },
+    })
+  })
+  await page.goto('/')
+  await expect(page.getByText(/browser supports WebGL 2/)).toBeVisible()
+  await page.getByText('Controls and learning activities').click()
+  const teacher = page.getByRole('button', { name: 'Learn with Sensei' })
+  await teacher.focus()
+  await page.keyboard.press('Enter')
+  await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await expect(page.getByRole('group', { name: 'Which index reads the first item?' })).toBeVisible()
+  await page.screenshot({ path: info.outputPath('stage-8-keyboard-learning.png') })
+  await page.keyboard.press('Escape')
+  await expect(teacher).toBeFocused()
 })
 
 test('walks from the spawn, resolves district entrances and resets', async ({ page }, testInfo) => {
@@ -179,9 +210,10 @@ test('enters each district, opens its activity and returns to campus', async ({ 
   ]) {
     await page.getByLabel('Go to district').selectOption(id!)
     await expect(page.getByRole('button', { name: new RegExp(`Enter ${name}`) })).toBeVisible()
+    await page.locator('canvas').screenshot({ path: testInfo.outputPath(`stage-8-${id}-approach.png`) })
     await page.keyboard.press('e')
     await expect(page.locator(`[data-scene="${id}"]`)).toBeVisible()
-    await page.locator('canvas').screenshot({ path: testInfo.outputPath(`stage-5-${id}.png`) })
+    await page.locator('canvas').screenshot({ path: testInfo.outputPath(`stage-8-${id}-interior.png`) })
     await page.getByRole('button', { name: 'Go to station' }).click()
     await page.getByRole('button', { name: new RegExp(`Talk to ${npc}`) }).click()
     await page.getByRole('button', { name: 'Continue', exact: true }).click()
@@ -227,7 +259,11 @@ test('opens a mobile interior and leaves an activity after typing', async ({ bro
     await page.getByRole('button', { name: 'Send explanation' }).tap()
     await expect(page.getByText('Provisional explanation evidence')).toBeVisible()
     await expect(page.getByLabel('Explain the root cause')).toHaveValue('WASD should stay in this text field.')
-    await page.screenshot({ path: testInfo.outputPath('stage-7-mobile-dojo.png') })
+    await page.screenshot({ path: testInfo.outputPath('stage-8-mobile-dojo.png') })
+    await page.setViewportSize({ width: 844, height: 390 })
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await expect(page.getByLabel('Explain the root cause')).toHaveValue('WASD should stay in this text field.')
+    await page.screenshot({ path: testInfo.outputPath('stage-8-mobile-landscape.png') })
     await page.getByRole('button', { name: 'Return to world' }).tap()
     await expect(page.getByRole('button', { name: /Talk to Sora/ })).toBeVisible()
   } finally {

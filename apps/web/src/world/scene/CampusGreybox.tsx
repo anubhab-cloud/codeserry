@@ -10,7 +10,7 @@ import { CampusTerrain } from '../terrain/CampusTerrain'
 export function CampusGreybox({ textureQuality }: { textureQuality: TextureQuality }) {
   return (
     <group name="Knowledge Campus greybox">
-      <CampusTerrain />
+      <CampusTerrain low={textureQuality === 'low'} />
       <CampusLandscape />
       <CampusRoutes />
       <ArrivalCourt />

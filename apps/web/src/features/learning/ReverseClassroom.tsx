@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { advancement, refreshAcademicWorld, useAcademicWorld } from './advancementClient'
 import type { MasteryResult, Problem, Session } from './advancementClient'
 import { KnowledgeGraph } from './KnowledgeGraph'
+import { readSessionDraft, saveSessionDraft } from './sessionDraft'
 
 const names = { confused: 'Confused', clarification: 'Requesting clarification', followup: 'Curious', ready: 'Ready for assessment' }
 
@@ -24,7 +25,12 @@ export default function ReverseClassroom() {
   useEffect(() => {
     let active = true
     void Promise.all([advancement<Session>('teach', {}), refreshAcademicWorld()])
-      .then(([next]) => { if (active) { setSession(next); setExplanation(next.history.at(-1)?.explanation ?? '') } })
+      .then(([next]) => {
+        if (!active) return
+        setSession(next)
+        setExplanation(readSessionDraft(`explanation.${next.id}`, next.history.at(-1)?.explanation))
+        setCorrection(readSessionDraft(`correction.${next.id}`))
+      })
       .catch(() => { if (active) setError('The Dojo could not open. Check that the learning service is running.') })
     return () => { active = false }
   }, [retry])
@@ -69,7 +75,9 @@ export default function ReverseClassroom() {
           <p>Code tests: {result.codePassed ? 'passed' : 'review needed'} · Boundary check: {result.boundaryPassed ? 'passed' : 'review needed'}</p>
           {!result.verified && <button type="button" onClick={() => { setProblem(undefined); setResult(undefined) }}>Return to preparation</button>}
         </> : <>
-          <label>Independent Python source<textarea rows={5} value={source} maxLength={4096} required onChange={(e) => setSource(e.target.value)} /></label>
+          <label>Independent Python source<textarea rows={5} value={source} maxLength={4096} required onChange={(e) => {
+            setSource(e.target.value); saveSessionDraft(`assessment.${problem.id}`, e.target.value)
+          }} /></label>
           <label>First invalid non-negative index for the example <input type="number" min={0} max={100} required value={boundary} onChange={(e) => setBoundary(e.target.value)} /></label>
           <label>Explain the boundary<textarea rows={2} value={reason} required minLength={5} maxLength={640} onChange={(e) => setReason(e.target.value)} /></label>
           <button disabled={busy}>Submit independent assessment</button>
@@ -79,7 +87,7 @@ export default function ReverseClassroom() {
         <p>{world?.progress.lessonComplete ? 'You can take a fresh problem to verify your understanding.' : 'Pass the Temple checks and Workshop practice to unlock the assessment.'}</p>
         {!world?.verified && <button type="button" disabled={busy || !world?.progress.lessonComplete} onClick={() => void perform(async () => {
           const next = await advancement<Problem>('assessment', {})
-          setProblem(next); setSource(next.starter); setBoundary(''); setReason('')
+          setProblem(next); setSource(readSessionDraft(`assessment.${next.id}`, next.starter)); setBoundary(''); setReason('')
         })}>Start independent assessment</button>}
       </> : session.state === 'followup' ? <form onSubmit={(event) => {
         event.preventDefault()
@@ -100,8 +108,12 @@ export default function ReverseClassroom() {
       }}>
         <h3>Teach Sora</h3>
         {session.feedback && <p>{session.feedback.question} <small>({session.feedback.mode})</small></p>}
-        <label>Explain the root cause<textarea rows={4} minLength={8} maxLength={1600} value={explanation} required onChange={(e) => setExplanation(e.target.value)} /></label>
-        <label>Propose a correction<textarea rows={4} maxLength={4096} value={correction} required onChange={(e) => setCorrection(e.target.value)} /></label>
+        <label>Explain the root cause<textarea rows={4} minLength={8} maxLength={1600} value={explanation} required onChange={(e) => {
+          setExplanation(e.target.value); saveSessionDraft(`explanation.${session.id}`, e.target.value)
+        }} /></label>
+        <label>Propose a correction<textarea rows={4} maxLength={4096} value={correction} required onChange={(e) => {
+          setCorrection(e.target.value); saveSessionDraft(`correction.${session.id}`, e.target.value)
+        }} /></label>
         <button disabled={busy}>Send explanation</button>
         <details><summary>Clarify the task</summary>Explain the relationship between length and index positions. Include a Python correction that prints each item once.</details>
       </form>}

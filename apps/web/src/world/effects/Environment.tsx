@@ -22,7 +22,7 @@ export function Environment({ settings, outdoor = true, sceneKey }: {
   return (
     <>
       <color attach="background" args={[background]} />
-      {outdoor && <mesh frustumCulled={false} renderOrder={-100}>
+      {outdoor && <mesh frustumCulled={false} renderOrder={100}>
         <sphereGeometry args={[155, 24, 16]} />
         <shaderMaterial side={BackSide} depthWrite={false}
           vertexShader={`

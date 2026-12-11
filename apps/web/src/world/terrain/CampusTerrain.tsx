@@ -5,10 +5,11 @@ import { riverCenterAt, riverHalfWidthAt } from '../config/river'
 import { makeSurface } from './surfaceGeometry'
 import { terrainHeightAt } from './terrainProfile'
 
-function makeTerrain() {
+function makeTerrain(low: boolean) {
   const { width, depth } = campus.dimensions
-  const columns = Math.ceil(width / 1.2)
-  const rows = Math.ceil(depth / 1.2)
+  const spacing = low ? 1.65 : 1.2
+  const columns = Math.ceil(width / spacing)
+  const rows = Math.ceil(depth / spacing)
   const positions: number[] = []
   const indices: number[] = []
   const colors: number[] = []
@@ -64,10 +65,11 @@ function makeWater() {
   return makeSurface(positions, indices, colors)
 }
 
-export function CampusTerrain() {
-  const terrain = useMemo(() => makeTerrain(), [])
+export function CampusTerrain({ low }: { low: boolean }) {
+  const terrain = useMemo(() => makeTerrain(low), [low])
   const water = useMemo(() => makeWater(), [])
-  useEffect(() => () => { terrain.dispose(); water.dispose() }, [terrain, water])
+  useEffect(() => () => terrain.dispose(), [terrain])
+  useEffect(() => () => water.dispose(), [water])
 
   return (
     <>
@@ -75,7 +77,7 @@ export function CampusTerrain() {
         <meshStandardMaterial vertexColors roughness={1} />
       </mesh>
       <mesh name="Northern river" geometry={water} receiveShadow>
-        <meshStandardMaterial vertexColors roughness={0.58} />
+        {low ? <meshBasicMaterial vertexColors /> : <meshStandardMaterial vertexColors roughness={0.58} />}
       </mesh>
     </>
   )

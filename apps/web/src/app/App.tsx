@@ -6,7 +6,7 @@ import { WalkControls } from '../ui/hud/WalkControls'
 import { ActivityDialog } from '../ui/hud/ActivityDialog'
 import { refreshAcademicWorld, useAcademicWorld } from '../features/learning/advancementClient'
 import { campus } from '../world/config/campus'
-import { objectives, roomExit, roomStation, rooms } from '../world/interactions/districtScenes'
+import { objectives, roomExit, roomStation, rooms, type StationId } from '../world/interactions/districtScenes'
 import { useCampusGame } from '../world/interactions/useCampusGame'
 import { graphicsPresets, isMotionReduced } from '../world/config/graphics'
 import { useReducedMotion } from '../world/config/useReducedMotion'
@@ -25,7 +25,7 @@ function ViewportError({ onRetry, message }: { onRetry: () => void; message: str
   )
 }
 
-function Viewport({ onRetry }: { onRetry: () => void }) {
+function Viewport({ onRetry, activityOpen }: { onRetry: () => void; activityOpen: boolean }) {
   const verified = useAcademicWorld((state) => state.value?.verified ?? false)
   useEffect(() => { void refreshAcademicWorld().catch(() => undefined) }, [])
   const target = useCampusStore((state) => state.cameraTarget)
@@ -41,6 +41,8 @@ function Viewport({ onRetry }: { onRetry: () => void }) {
   const [look, setLook] = useState(readLook)
   const [lock, setLock] = useState(false)
   const [panel, setPanel] = useState<'map' | 'settings' | null>(null)
+  const panelFocus = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (panel) panelFocus.current?.focus() }, [panel])
   function changeLook(settings: LookSettings) { setLook(settings); saveLook(settings) }
   function closePanel() { setPanel(null); focus.current?.focus() }
   function resume() {
@@ -53,10 +55,10 @@ function Viewport({ onRetry }: { onRetry: () => void }) {
   const objective = next?.id
   useEffect(() => { useCampusStore.setState({ objective }) }, [objective])
   const onInteractKey = useEffectEvent((event: KeyboardEvent) => {
-    if (status !== 'ready' || event.repeat || activity || loading ||
-      (event.target instanceof HTMLElement && event.target.closest('button, select, input, textarea, dialog, [contenteditable]'))) return
+    if (status !== 'ready' || event.repeat || activity || activityOpen || loading) return
     const key = event.key.toLowerCase()
     if (key === 'escape' && panel) { closePanel(); return }
+    if (event.target instanceof HTMLElement && event.target.closest('button, select, input, textarea, dialog, [contenteditable]')) return
     if (key === 'm') { unlockView(); setPanel(panel === 'map' ? null : 'map'); return }
     if (panel || !walk) return
     if (key === 'v') changeLook({ ...look, third: !look.third })
@@ -81,7 +83,7 @@ function Viewport({ onRetry }: { onRetry: () => void }) {
     >
       <Suspense>
         <WorldViewport target={target} settings={settings} onReady={onReady} onContextLost={onContextLost}
-          walk={status === 'lost' ? null : walk} scene={scene} paused={loading || !!activity || !!panel}
+          walk={status === 'lost' ? null : walk} scene={scene} paused={loading || activityOpen || !!activity || !!panel}
           reducedMotion={reducedMotion} onPosition={game.onPosition} view={{
             settings: look, onLock: setLock, onActivate: game.interact,
           }} />
@@ -126,7 +128,8 @@ function Viewport({ onRetry }: { onRetry: () => void }) {
           </> : <button type="button" onClick={() => game.start(campus.spawn.position)}>Walk campus</button>}
         </div>
       )}
-      {panel && <div className="viewport-message gameplay-panel">
+      {panel && <div className="viewport-message gameplay-panel" ref={panelFocus} tabIndex={-1} role="region"
+        aria-label={panel === 'map' ? 'Campus map' : 'Gameplay settings'}>
         {panel === 'map' ? <section><h2>Campus map</h2><CampusMinimap />
           <p>Use the district selector in exploration for direct navigation.</p></section>
           : <GameplaySettings settings={look} update={changeLook} reset={() => changeLook(defaultLook)} />}
@@ -146,21 +149,39 @@ function Viewport({ onRetry }: { onRetry: () => void }) {
   )
 }
 
+const activityLinks = [
+  ['teacher', 'Learn with Sensei'], ['lab', 'Practice with Kaito'],
+  ['student', 'Teach Sora'], ['host', 'Compete with Ren'],
+] as const
+
 export default function App() {
-  const antialias = useCampusStore((state) => graphicsPresets[state.graphicsPreset].antialias)
   const [attempt, setAttempt] = useState(0)
+  const [station, setStation] = useState<StationId>()
+  const launcher = useRef<HTMLButtonElement>(null)
   const retry = () => setAttempt((count) => count + 1)
 
   return (
     <div className="campus-shell">
       <CampusHud />
-      <main className="campus-workspace" aria-label="3D campus greybox">
+      <main className="campus-workspace" aria-label="Knowledge Campus">
+        <details className="campus-help">
+          <summary>Controls and learning activities</summary>
+          <p>Click the campus to look around. Use WASD to move, E to interact, and M for the map. On touch, use the joystick and drag to look.</p>
+          <p>Start with Sensei’s lesson on Python lists, then practice with Kaito.</p>
+          <nav aria-label="Learning activities">
+            {activityLinks.map(([id, label]) => <button type="button" key={id} onClick={(event) => {
+              launcher.current = event.currentTarget
+              unlockView()
+              setStation(id)
+            }}>{label}</button>)}
+          </nav>
+        </details>
         <section className="campus-viewport" aria-label="Campus viewport">
           <RenderBoundary
-            key={`${antialias}-${attempt}`}
+            key={attempt}
             fallback={<ViewportError message="The 3D view couldn’t start. Check that your browser supports WebGL 2." onRetry={retry} />}
           >
-            <Viewport onRetry={retry} />
+            <Viewport onRetry={retry} activityOpen={!!station} />
           </RenderBoundary>
         </section>
         <footer className="campus-tools">
@@ -171,6 +192,10 @@ export default function App() {
           <CampusMinimap />
         </footer>
       </main>
+      {station && <ActivityDialog key={station} station={station} onClose={() => {
+        setStation(undefined)
+        requestAnimationFrame(() => launcher.current?.focus())
+      }} />}
     </div>
   )
 }
